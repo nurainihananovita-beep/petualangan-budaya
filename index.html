@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Petualangan Budaya Nusantara</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b8fa6">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#14738a;font-family:"Trebuchet MS","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;color:#4a2410}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;overflow:hidden;background:#7fd3e8}
+.screen{position:absolute;top:0;left:0;right:0;bottom:0;display:none;overflow:hidden}
+.screen.on{display:block;animation:scrIn .5s ease both}
+@keyframes scrIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.bg{position:absolute;top:0;left:0;right:0;bottom:0}.bg svg{width:100%;height:100%;display:block}
+svg{display:block}
+/* buttons */
+.btn{--c1:#7be34f;--c2:#2fb52a;--d:#1b7a1c;font:inherit;font-weight:900;color:#fff;border:0;cursor:pointer;position:relative;padding:12px 40px;border-radius:999px;font-size:36px;letter-spacing:1px;text-shadow:0 3px 0 rgba(0,0,0,.28);background:linear-gradient(var(--c1),var(--c2));box-shadow:0 8px 0 var(--d),0 14px 16px rgba(0,0,0,.3),inset 0 4px 0 rgba(255,255,255,.45);transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:active{transform:translateY(6px);box-shadow:0 2px 0 var(--d),0 4px 8px rgba(0,0,0,.3),inset 0 4px 0 rgba(255,255,255,.45)}
+@media(hover:hover){.btn:hover{filter:brightness(1.1)}}
+.btn.blue{--c1:#69d0ff;--c2:#1c86e0;--d:#10599c}
+.btn.orange{--c1:#ffcc4d;--c2:#f08a1c;--d:#a8560b}
+.btn.red{--c1:#ff7a6b;--c2:#e0382d;--d:#8f1d17}
+.btn.purple{--c1:#c88cff;--c2:#8a46d6;--d:#55238f}
+.btn.sm{font-size:28px;padding:8px 30px}
+.btn.big{font-size:52px;padding:16px 80px}
+.btn[disabled]{filter:grayscale(1) brightness(.9);pointer-events:none;opacity:.7}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.ibtn{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:linear-gradient(#ffd75e,#f39c12);box-shadow:0 5px 0 #a45d00,0 8px 10px rgba(0,0,0,.3);font-size:34px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-family:inherit}
+.ibtn:active{transform:translateY(4px);box-shadow:0 1px 0 #a45d00}
+.ibtn.off{filter:grayscale(1)}
+.ibtn.off::after{content:"";position:absolute;width:6px;height:70px;background:#e0382d;border:2px solid #fff;border-radius:4px;transform:rotate(45deg)}
+.ibtn.back{background:linear-gradient(#ff8a7a,#e0382d);box-shadow:0 5px 0 #8f1d17,0 8px 10px rgba(0,0,0,.3);font-size:38px}
+#gicons{position:absolute;right:14px;top:12px;display:flex;gap:10px;z-index:700}
+.panel{background:#fff8e6;border:7px solid #8a4b1f;border-radius:30px;box-shadow:0 8px 0 #5d300f,0 16px 24px rgba(0,0,0,.3);position:relative}
+.panel::before{content:"";position:absolute;top:6px;left:6px;right:6px;bottom:6px;border:3px dashed #e3b36b;border-radius:22px;pointer-events:none}
+.chip{display:inline-block;padding:4px 18px;border-radius:999px;color:#fff;font-weight:900;font-size:24px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.pill{background:#fff8e6;border:5px solid #8a4b1f;border-radius:999px;padding:4px 22px;font-weight:900;font-size:30px;box-shadow:0 5px 0 #5d300f;color:#a8420a}
+.spark{position:absolute;color:#ffd23f;font-size:30px;pointer-events:none;z-index:800;text-shadow:0 0 6px #fff;animation:spk .6s ease-out forwards}
+@keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(200deg);opacity:0}}
+#fx{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:800}
+#wipe{position:absolute;top:0;left:0;right:0;bottom:0;z-index:900;transform:translateX(-102%);background:repeating-linear-gradient(135deg,#e0382d 0 40px,#f5a31a 40px 80px,#1c9a8a 80px 120px);border-right:16px solid #fff8e6;display:flex;align-items:center;justify-content:center;font-size:90px;font-weight:900;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.35);transition:transform .38s ease-in}
+#wipe.cover{transform:none;pointer-events:auto}
+#wipe.out{transform:translateX(102%);transition:transform .38s ease-out;pointer-events:auto}
+#modal{position:absolute;top:0;left:0;right:0;bottom:0;z-index:850;background:rgba(10,30,50,.62);display:none;align-items:center;justify-content:center}
+#modal.on{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+#modal .panel{animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#rot{position:fixed;top:0;left:0;right:0;bottom:0;background:#14738a;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:900;text-align:center;padding:30px;gap:20px}
+#rot.on{display:flex}
+#rot .ph{width:80px;height:140px;border:8px solid #fff;border-radius:18px;animation:rotp 2s ease-in-out infinite}
+@keyframes rotp{0%,30%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
+.cf{position:absolute;top:-30px;width:16px;height:24px;animation:cfall linear forwards;z-index:790}
+@keyframes cfall{to{transform:translateY(780px) rotate(720deg)}}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.wave{transform-origin:158px 196px;animation:wv .7s ease-in-out infinite alternate}
+@keyframes wv{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+.cl{animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-350px)}to{transform:translateX(1500px)}}
+.wv{animation:swv 4s ease-in-out infinite alternate}
+@keyframes swv{to{transform:translateX(-40px)}}
+.sway{transform-origin:0 0;animation:swy 3s ease-in-out infinite alternate}
+@keyframes swy{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.shake{animation:shk .4s}
+@keyframes shk{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+/* title */
+.logo{position:absolute;left:0;right:0;top:22px;text-align:center;font-weight:900;color:#ffd23f;line-height:1;text-shadow:0 5px 0 #c0392b,0 10px 0 #7d1d12,0 18px 18px rgba(0,0,0,.35);-webkit-text-stroke:3px #7d1d12;paint-order:stroke fill}
+.logo .l1{font-size:62px;letter-spacing:6px;color:#fff}
+.logo .l2{white-space:nowrap;font-size:104px;letter-spacing:4px;animation:bob 3s ease-in-out infinite}
+.ribbon{display:inline-block;margin-top:26px;padding:8px 60px;background:#e0382d;color:#fff;font-size:30px;font-weight:900;letter-spacing:1px;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);box-shadow:0 6px 0 #8f1d17;-webkit-text-stroke:0;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.menu{position:absolute;right:70px;top:405px;display:flex;flex-direction:column;gap:22px;align-items:center}
+.gTitle{position:absolute;left:50px;bottom:-60px;width:300px}
+.bubble{position:absolute;background:#fff;border:5px solid #8a4b1f;border-radius:26px;padding:14px 24px;font-size:30px;font-weight:800;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.bubble::after{content:"";position:absolute;left:36px;bottom:-26px;border:14px solid transparent;border-top:20px solid #8a4b1f}
+.foot{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-weight:800;font-size:22px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+/* goal & help */
+.goal{position:absolute;left:380px;right:50px;top:70px;bottom:50px;padding:30px 44px}
+.goal h2,.hp h2{font-size:48px;color:#c0392b;text-align:center;margin-bottom:14px}
+.goal .obj{font-size:32px;line-height:1.35;font-weight:700;background:#fff;border:4px solid #f3c677;border-radius:20px;padding:14px 22px;margin-bottom:18px}
+.goal .tri{display:flex;gap:16px;margin-bottom:12px}
+.goal .tri div{flex:1;background:#e7f7ff;border:4px solid #7cc6ea;border-radius:20px;padding:10px;text-align:center;font-size:26px;font-weight:800;line-height:1.2}
+.goal .tri b{display:block;font-size:46px}
+.hp{width:1000px;padding:24px 40px 30px}
+.hp ol{list-style:none;font-size:29px;font-weight:700;line-height:1.25}
+.hp li{display:flex;gap:16px;align-items:center;margin:8px 0}
+.hp li i{flex:none;width:56px;height:56px;border-radius:50%;background:#e0382d;color:#fff;font-style:normal;font-weight:900;font-size:32px;display:flex;align-items:center;justify-content:center;border:4px solid #fff;box-shadow:0 3px 0 #8f1d17}
+/* map */
+.hud{position:absolute;left:14px;top:12px;display:flex;gap:14px;align-items:center;z-index:600}
+.pbar{width:300px;height:36px;background:#fff8e6;border:5px solid #8a4b1f;border-radius:20px;overflow:hidden;position:relative;box-shadow:0 5px 0 #5d300f}
+.pbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffe066,#f5a31a);border-radius:14px;transition:width .8s}
+.pbar span{position:absolute;top:0;left:0;right:0;bottom:0;text-align:center;font-size:22px;font-weight:900;line-height:26px;color:#7a3a0e}
+.node{position:absolute;width:230px;margin-left:-115px;margin-top:-65px;background:none;border:0;font:inherit;cursor:pointer;text-align:center;z-index:5}
+.medal{width:130px;height:130px;margin:0 auto;border-radius:50%;border:8px solid #fff;background:radial-gradient(#fff6c8,#ffd45c);box-shadow:0 7px 0 #a8620d,0 12px 14px rgba(0,0,0,.35);position:relative;display:flex;align-items:center;justify-content:center;overflow:visible}
+.medal svg{width:104px;height:104px}
+.node.cur .medal{animation:pulse 1.2s infinite;border-color:#ffe066;box-shadow:0 0 0 8px rgba(255,255,255,.5),0 7px 0 #a8620d}
+.node.lock .medal{background:radial-gradient(#d8d8d8,#9a9a9a)}
+.node.lock .medal svg{filter:grayscale(1) opacity(.45)}
+.node .num{position:absolute;left:-10px;top:-8px;width:44px;height:44px;border-radius:50%;background:#e0382d;color:#fff;font-weight:900;font-size:26px;line-height:38px;border:4px solid #fff}
+.node .lk{position:absolute;font-size:50px;left:38px;top:34px}
+.node .sign{display:inline-block;margin-top:10px;background:#fff8e6;border:4px solid #8a4b1f;border-radius:14px;padding:4px 12px;font-size:21px;font-weight:900;line-height:1.1;box-shadow:0 4px 0 #5d300f;color:#7a3a0e}
+.node .st{margin-top:4px;height:34px}
+.node .st svg{display:inline-block;width:32px;height:32px}
+.mgd{position:absolute;left:6px;bottom:-14px;width:170px;z-index:4}
+.mbub{left:150px;bottom:30px;width:270px;font-size:22px;z-index:6;padding:10px 16px}
+.mbub::after{left:-10px;bottom:20px;border:14px solid transparent;border-right:22px solid #8a4b1f;border-top-color:transparent}
+.prev{width:760px;padding:26px 36px;display:flex;gap:30px}
+.prev .pa{flex:none;width:230px;background:#e7f7ff;border:4px solid #7cc6ea;border-radius:24px;padding:10px}
+.prev h3{font-size:44px;color:#c0392b;line-height:1.05}.prev p{font-size:28px;font-weight:700;margin:10px 0}
+
+/* mission */
+#mTop{position:absolute;left:0;right:0;top:0;height:100px;z-index:600}
+#mTop .ex{position:absolute;left:14px;top:12px}
+#chips{position:absolute;left:104px;top:22px;display:flex;gap:8px}
+#chips .c{padding:4px 18px;border-radius:999px;background:rgba(255,255,255,.55);font-weight:900;font-size:22px;color:#7a3a0e;border:3px solid rgba(138,75,31,.4)}
+#chips .c.on{background:#ffd23f;border-color:#8a4b1f;box-shadow:0 3px 0 #5d300f}
+#chips .c.dn{background:#8be36a;border-color:#2c8a2c}
+#hudScore{position:absolute;right:270px;top:16px}
+#mBody{position:absolute;left:0;right:0;top:100px;bottom:0;animation:scrIn .4s both}
+.banner{position:absolute;left:50%;top:-2px;transform:translateX(-50%);background:#e0382d;color:#fff;font-weight:900;font-size:36px;padding:6px 50px;border-radius:0 0 30px 30px;border:5px solid #fff;border-top:0;box-shadow:0 6px 0 #8f1d17;white-space:nowrap}
+.gBig{position:absolute;left:30px;bottom:-30px;width:330px}
+.dialog{position:absolute;left:390px;right:40px;bottom:36px;height:250px;padding:34px 40px 20px}
+.dialog .nt{position:absolute;left:30px;top:-30px;background:#2d9cdb;color:#fff;font-weight:900;font-size:30px;padding:2px 28px;border-radius:16px;border:5px solid #fff;box-shadow:0 4px 0 #10599c}
+.dialog p{font-size:36px;font-weight:700;line-height:1.3;height:140px}
+.dialog .btn{position:absolute;right:24px;bottom:-24px}
+.lcard{position:absolute;left:40px;right:40px;top:8px;height:500px;display:flex;gap:30px;padding:26px 34px;animation:slin .4s both}
+@keyframes slin{from{transform:translateX(120px);opacity:0}}
+.lart{flex:none;width:480px;height:100%;border-radius:26px;border:5px solid #f3c677;background:linear-gradient(#bfeaff,#fff3c4);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lart svg{width:100%;height:100%}
+.ltxt{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.ltxt h2{font-size:56px;color:#c0392b;line-height:1}
+.ltxt p{font-size:33px;font-weight:700;line-height:1.28}
+.fun{background:#fff;border:4px dashed #f08a1c;border-radius:18px;padding:10px 18px;font-size:27px;font-weight:700;line-height:1.25}
+.fun b{color:#e0382d}
+.lnav{position:absolute;left:40px;right:40px;bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.dots{display:flex;gap:12px}.dots i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.7);border:3px solid #8a4b1f}.dots i.on{background:#ffd23f;transform:scale(1.3)}
+.chHead{position:absolute;left:0;right:0;top:-2px;text-align:center}
+.chHead .tag{display:inline-block;background:#8a46d6;color:#fff;font-weight:900;font-size:26px;padding:2px 22px;border-radius:999px;border:4px solid #fff;margin-right:10px;vertical-align:middle}
+.chHead .tt{font-size:42px;font-weight:900;color:#fff;text-shadow:0 4px 0 #5d300f,0 0 10px #5d300f;vertical-align:middle}
+.ins{position:absolute;left:0;right:0;top:54px;text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 #5d300f,0 0 8px #5d300f}
+.mwrap{position:absolute;left:50px;right:50px;top:104px;height:400px;padding:20px 40px;display:flex;justify-content:space-between}
+.mcol{width:44%;display:flex;flex-direction:column;justify-content:space-between}
+.mtile,.mname{height:var(--rh);background:#fff;border:5px solid #8a4b1f;border-radius:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;font-weight:900;font-size:30px;color:#4a2410;transition:transform .12s;padding:0 12px;text-align:center;line-height:1.1;box-shadow:0 5px 0 rgba(93,48,15,.5)}
+.mtile svg{height:calc(var(--rh) - 14px);width:auto}
+.mtile.sel{border-color:#ff9f1c;transform:scale(1.06);background:#fff0c9}
+.mtile.ok,.mname.ok{pointer-events:none;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.mname.sel{border-color:#ff9f1c}
+.fbBar{position:absolute;left:50px;right:50px;bottom:6px;min-height:92px;border-radius:26px;border:6px solid #8a4b1f;background:#fff8e6;display:none;align-items:center;gap:20px;padding:8px 20px;animation:pop .35s}
+.fbBar.on{display:flex}
+.fbBar .fg{flex:none;width:80px;height:80px}
+.fbBar .ft{flex:1;font-size:27px;font-weight:700;line-height:1.2}
+.fbBar .ft b{display:block;font-size:34px}
+.fbBar.ok{background:#e4ffd9;border-color:#2c8a2c}.fbBar.bad{background:#ffe6e0;border-color:#c0392b}
+.pgd{position:absolute;left:14px;top:130px;width:190px}
+.pbub{position:absolute;left:230px;right:50px;top:100px;min-height:120px;padding:18px 30px;font-size:34px;font-weight:800;line-height:1.25}
+.pbub::before{display:none}
+.pcards{position:absolute;left:50px;right:50px;top:240px;display:flex;gap:26px;justify-content:center}
+.pcard{flex:1;max-width:380px;height:250px;background:#fff;border:6px solid #8a4b1f;border-radius:26px;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 7px 0 #5d300f;color:#4a2410;font-weight:900;font-size:32px;transition:transform .12s}
+.pcard svg{width:190px;height:180px}
+.pcard:active{transform:translateY(5px)}
+.pcard.ok{background:#c6f7b0;border-color:#2c8a2c}.pcard.bad{background:#ffc9c0;border-color:#c0392b;animation:shk .4s}.pcard.dim{opacity:.45}
+.ptxt{position:absolute;left:150px;right:150px;top:270px;display:flex;gap:40px}
+.ptxt .pcard{height:170px;font-size:40px}
+.pdots{position:absolute;right:20px;top:10px;font-size:26px;font-weight:900;color:#fff;text-shadow:0 3px 0 #5d300f}
+.pads{position:absolute;left:330px;top:150px;width:620px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pad{height:150px;border:6px solid #fff;border-radius:26px;font:inherit;font-weight:900;font-size:28px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 0 rgba(0,0,0,.3);text-shadow:0 2px 0 rgba(0,0,0,.3);opacity:.82;transition:transform .1s,filter .1s}
+.pad svg{width:76px;height:76px}
+.pad.lit{opacity:1;transform:scale(1.08);filter:brightness(1.4) saturate(1.3);box-shadow:0 0 30px #fff,0 8px 0 rgba(0,0,0,.3)}
+.sstat{position:absolute;left:0;right:0;top:100px;text-align:center;font-size:36px;font-weight:900;color:#fff;text-shadow:0 3px 0 #5d300f,0 0 8px #5d300f}
+.sdan{position:absolute;left:40px;top:180px;width:270px}
+.qhead{position:absolute;left:30px;right:30px;top:0;display:flex;align-items:center;gap:20px}
+.qhead .chip{font-size:28px}
+.qdots{display:flex;gap:8px;flex:1;justify-content:center}.qdots i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.65);border:3px solid #8a4b1f}
+.qdots i.cur{background:#ffd23f;transform:scale(1.25)}.qdots i.ok{background:#4cd137}.qdots i.bad{background:#e84118}
+.qno{font-size:28px;font-weight:900;color:#fff;text-shadow:0 3px 0 #5d300f}
+.qleft{position:absolute;left:30px;top:54px;width:670px;height:540px;padding:22px 28px}
+.qleft .qa{height:210px;display:flex;justify-content:center;margin-bottom:8px}.qleft .qa svg{height:210px;width:auto;background:#e7f7ff;border:4px solid #7cc6ea;border-radius:18px;padding:4px}
+.qp{font-size:37px;font-weight:800;line-height:1.25}
+.qfb{position:absolute;left:18px;right:18px;bottom:16px;border-radius:20px;padding:8px 16px;display:none;align-items:center;gap:14px;font-size:27px;font-weight:700;line-height:1.2;background:#e4ffd9;border:4px solid #2c8a2c}
+.qfb.on{display:flex;animation:pop .35s}.qfb.bad{background:#ffe6e0;border-color:#c0392b}
+.qfb svg{flex:none;width:96px;height:96px}.qfb b{display:block;font-size:32px}
+.qopts{position:absolute;left:730px;right:30px;top:54px;display:flex;flex-direction:column;gap:18px}
+.opt{--oc:#2d9cdb;display:flex;align-items:center;gap:14px;height:132px;background:#fff;border:6px solid var(--oc);border-radius:26px;font:inherit;font-size:29px;font-weight:800;color:#4a2410;text-align:left;padding:0 16px;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.25);line-height:1.15}
+.opt i{flex:none;width:54px;height:54px;border-radius:50%;background:var(--oc);color:#fff;font-style:normal;font-weight:900;font-size:32px;display:flex;align-items:center;justify-content:center}
+.opt:active{transform:translateY(5px)}
+.opt.ok{background:#c6f7b0;border-color:#2c8a2c}.opt.ok i{background:#2c8a2c}
+.opt.bad{background:#ffc9c0;border-color:#c0392b;animation:shk .4s}.opt.bad i{background:#c0392b}.opt.dim{opacity:.5}
+.qnext{position:absolute;right:30px;bottom:20px;display:none}.qnext.on{display:block;animation:pop .35s}
+.lvl{position:absolute;left:300px;right:300px;top:20px;padding:36px;text-align:center}
+.lvl .n{font-size:30px;font-weight:900;color:#7a3a0e}.lvl .t{font-size:100px;font-weight:900;line-height:1.1;-webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.lvl p{font-size:32px;font-weight:700;margin:8px 0 22px}
+.res{position:absolute;left:260px;right:260px;top:4px;padding:20px 36px 54px;text-align:center}
+.res h2{font-size:58px;color:#e0382d;-webkit-text-stroke:2px #fff;paint-order:stroke fill}
+.stars{display:flex;justify-content:center;gap:10px;margin:2px 0}.stars svg{width:120px;height:120px;transform:scale(0);opacity:.0}.stars svg.in{animation:starin .6s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes starin{to{transform:scale(1) rotate(360deg);opacity:1}}
+.res .sc{font-size:54px;font-weight:900;color:#a8420a}.res p{font-size:28px;font-weight:700;margin:6px 0}
+.res .bd{display:inline-flex;align-items:center;gap:12px;background:#fff;border:4px solid #f08a1c;border-radius:20px;padding:4px 20px;font-size:28px;font-weight:900;color:#a8420a}.res .bd svg{width:58px;height:58px}
+.res .rb{position:absolute;left:0;right:0;bottom:-30px;display:flex;justify-content:center;gap:18px}
+.fin{position:absolute;left:210px;right:60px;top:84px;padding:14px 26px 26px;text-align:center}
+.fin h2{font-size:44px;color:#e0382d;-webkit-text-stroke:2px #fff;paint-order:stroke fill}
+.fin .rk{font-size:34px;font-weight:900;color:#2d7ad6}
+.fin .bds{display:flex;justify-content:center;gap:14px;margin:10px 0}
+.fin .bds div{width:158px;background:#fff;border:4px solid #f3c677;border-radius:18px;padding:6px;font-size:18px;font-weight:900;line-height:1.1}
+.fin .bds svg{width:74px;height:74px;margin:0 auto}.fin .bds .s2 span svg{width:30px;height:30px;margin:0}
+.fin p{font-size:24px;font-weight:700;line-height:1.25}
+.fin .rb{display:flex;justify-content:center;gap:14px;margin-top:16px}.fin .rb .btn{font-size:28px;padding:10px 26px;white-space:nowrap}
+.toast{position:absolute;left:50%;top:560px;transform:translateX(-50%);background:#fff;border:5px solid #e0382d;border-radius:20px;padding:6px 26px;font-size:28px;font-weight:900;color:#e0382d;z-index:700;animation:pop .3s}
+.float{position:absolute;font-size:56px;font-weight:900;color:#ffe14d;-webkit-text-stroke:2px #8a4b1f;paint-order:stroke fill;z-index:760;pointer-events:none;animation:flo 1.1s ease-out forwards}
+@keyframes flo{to{transform:translateY(-90px) scale(1.3);opacity:0}}
+</style>
+</head>
+<body>
+<div id="stage">
+ <section id="s-title" class="screen"></section>
+ <section id="s-goal" class="screen"></section>
+ <section id="s-map" class="screen"></section>
+ <section id="s-mission" class="screen">
+  <div class="bg" id="mBg"></div>
+  <div id="mTop"><button class="ibtn back ex" data-act="exitM">✕</button><div id="chips"></div><div class="pill" id="hudScore">⭐ 0</div></div>
+  <div id="mBody"></div>
+ </section>
+ <section id="s-final" class="screen"></section>
+ <div id="gicons"><button class="ibtn" id="bMus" data-act="tMus">🎵</button><button class="ibtn" id="bSfx" data-act="tSfx">🔊</button><button class="ibtn" id="bFs" data-act="fs">⛶</button></div>
+ <div id="modal"></div>
+ <div id="fx"></div>
+ <div id="wipe">NUSANTARA</div>
+</div>
+<div id="rot"><div class="ph"></div>Putar HP kamu ke posisi landscape (mendatar) untuk bermain!</div>
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let UID=0;
+/* ---------- penyimpanan ---------- */
+let SAVE={best:[null,null,null,null,null],mus:true,sfx:true};
+try{const s=JSON.parse(localStorage.getItem('pbn_v1')||'{}');if(s&&s.best&&s.best.length===5)SAVE=Object.assign(SAVE,s)}catch(e){}
+const persist=()=>{try{localStorage.setItem('pbn_v1',JSON.stringify(SAVE))}catch(e){}};
+/* ---------- audio (dibuat dengan WebAudio, tanpa file) ---------- */
+const SND={ctx:null,t:null,step:0};
+function ac(){if(!SND.ctx){try{SND.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+ if(SND.ctx&&SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx}
+function note(f,d,type,v,delay){const c=ac();if(!c)return;const t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();
+ o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.1,t+.015);
+ g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const FX={
+ click(){note(700,.07,'square',.05)},
+ ok(){[523,659,784].forEach((f,i)=>note(f,.18,'triangle',.12,i*.09))},
+ no(){note(220,.25,'sawtooth',.07);note(165,.3,'sawtooth',.07,.12)},
+ star(){[659,784,988,1319].forEach((f,i)=>note(f,.25,'triangle',.12,i*.07))},
+ win(){[523,659,784,1046,784,1046,1318].forEach((f,i)=>note(f,.3,'triangle',.13,i*.12))},
+ flip(){note(500,.06,'sine',.07);note(750,.08,'sine',.06,.05)}};
+const play=n=>{if(SAVE.sfx&&FX[n])FX[n]()};
+const MEL=[0,2,4,2,5,4,2,0,1,2,4,5,4,2,1,0],SC=[262,294,330,392,440,524,588];
+function musicTick(){if(!SAVE.mus||document.hidden){SND.t=null;return}
+ const i=SND.step++,n=MEL[i%16]+((i>>4)%2&&i%4===3?1:0);
+ note(SC[Math.min(n,6)],.9,'triangle',.045);if(i%4===0)note(SC[[0,3,4,3][(i>>2)%4]]/2,1.6,'sine',.06);
+ SND.t=setTimeout(musicTick,430)}
+const startMusic=()=>{if(SAVE.mus&&!SND.t){ac();musicTick()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)startMusic()});
+/* ---------- ilustrasi SVG ---------- */
+const A=(s,vb)=>`<svg viewBox="${vb||'0 0 200 200'}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+const B=s=>A(`<g transform="translate(0 26)">${s}</g>`);
+const GR='<ellipse cx="100" cy="148" rx="92" ry="11" fill="#74c24f"/>';
+const star=(f,c)=>`<svg viewBox="0 0 100 100"><path d="M50 6 L62 37 L95 39 L69 60 L78 93 L50 74 L22 93 L31 60 L5 39 L38 37Z" fill="${f?(c||'#ffd23f'):'#d9d2c0'}" stroke="${f?'#c98a00':'#b8b09b'}" stroke-width="6" stroke-linejoin="round"/></svg>`;
+function guide(mood,crop){mood=mood||'happy';
+ const mouth={happy:'<path d="M92 121 Q110 142 128 121Z" fill="#7a1f1f"/><path d="M100 132 Q110 140 120 132 Q110 128 100 132Z" fill="#ff7b7b"/>',
+ cheer:'<path d="M88 118 Q110 150 132 118Z" fill="#7a1f1f"/><path d="M98 134 Q110 144 122 134 Q110 128 98 134Z" fill="#ff7b7b"/>',
+ think:'<path d="M98 128 Q110 132 122 126" stroke="#7a1f1f" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ sad:'<path d="M96 132 Q110 120 124 132" stroke="#7a1f1f" stroke-width="4" fill="none" stroke-linecap="round"/>'}[mood]||'';
+ const arms=mood==='cheer'?'<path d="M70 196 Q40 170 44 130" stroke="#eaa771" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M150 196 Q180 170 176 130" stroke="#eaa771" stroke-width="20" fill="none" stroke-linecap="round"/>'
+ :'<path d="M70 200 Q56 230 70 252" stroke="#eaa771" stroke-width="20" fill="none" stroke-linecap="round"/><g class="wave"><path d="M152 198 Q182 180 176 140" stroke="#eaa771" stroke-width="20" fill="none" stroke-linecap="round"/><circle cx="176" cy="134" r="14" fill="#eaa771"/></g>';
+ const flag=mood==='cheer'?'':'<rect x="52" y="190" width="5" height="90" fill="#8a5a2b" transform="translate(6 0)"/><rect x="63" y="190" width="40" height="14" fill="#e63946" transform="translate(-34 0) translate(34 0)"/><rect x="63" y="204" width="40" height="14" fill="#fff" stroke="#ddd"/>';
+ const brow=mood==='think'?'<path d="M122 80 Q132 70 144 78" stroke="#2a1a12" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M76 82 H98" stroke="#2a1a12" stroke-width="5" stroke-linecap="round"/>':
+  mood==='sad'?'<path d="M76 86 L98 78 M144 86 L122 78" stroke="#2a1a12" stroke-width="5" stroke-linecap="round"/>':'<path d="M76 80 Q88 72 98 78 M122 78 Q132 72 144 80" stroke="#2a1a12" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ return `<svg viewBox="${crop?'52 36 116 116':'0 0 220 320'}" xmlns="http://www.w3.org/2000/svg">${crop?'':'<ellipse cx="110" cy="312" rx="62" ry="8" fill="rgba(0,0,0,.2)"/>'}
+ <rect x="82" y="262" width="22" height="40" rx="8" fill="#eaa771"/><rect x="118" y="262" width="22" height="40" rx="8" fill="#eaa771"/>
+ <ellipse cx="90" cy="304" rx="20" ry="9" fill="#5b3a1d"/><ellipse cx="130" cy="304" rx="20" ry="9" fill="#5b3a1d"/>
+ <path d="M72 240 H150 L154 276 H68Z" fill="#d62839"/>
+ ${arms}${flag}
+ <path d="M68 168 Q110 152 152 168 L156 248 H64Z" fill="#c96a2b"/>
+ <path d="M80 190 l12 12 -12 12 -12-12z M128 190 l12 12 -12 12 -12-12z M104 218 l10 10 -10 10 -10-10z" fill="#f4c542"/>
+ <path d="M92 160 L110 184 L128 160Z" fill="#fff3c9"/>
+ <rect x="98" y="146" width="24" height="22" fill="#eaa771"/>
+ <circle cx="58" cy="102" r="12" fill="#eaa771"/><circle cx="162" cy="102" r="12" fill="#eaa771"/>
+ <circle cx="110" cy="98" r="54" fill="#eaa771"/>
+ <path d="M58 92 Q60 40 110 40 Q160 40 162 92 Q140 62 110 66 Q80 62 58 92Z" fill="#2a1a12"/><path d="M96 44 Q110 18 124 44Z" fill="#2a1a12"/>
+ <path d="M58 90 Q110 60 162 90 L160 104 Q110 76 60 104Z" fill="#c0262d"/><circle cx="110" cy="78" r="6" fill="#ffd23f"/><circle cx="84" cy="84" r="4" fill="#ffd23f"/><circle cx="136" cy="84" r="4" fill="#ffd23f"/>
+ <ellipse cx="88" cy="106" rx="11" ry="13" fill="#fff"/><ellipse cx="132" cy="106" rx="11" ry="13" fill="#fff"/>
+ <circle cx="90" cy="108" r="7" fill="#2a1a12"/><circle cx="130" cy="108" r="7" fill="#2a1a12"/><circle cx="92" cy="105" r="2.5" fill="#fff"/><circle cx="132" cy="105" r="2.5" fill="#fff"/>
+ ${brow}<ellipse cx="72" cy="124" rx="10" ry="6" fill="#ff8f8f" opacity=".7"/><ellipse cx="148" cy="124" rx="10" ry="6" fill="#ff8f8f" opacity=".7"/>${mouth}</svg>`}
+function palm(x,y,s){let l='';[-150,-110,-70,-30,10,50,170].forEach(a=>l+=`<path d="M0 0 Q36 -34 80 -4 Q40 -16 0 0Z" fill="${a%20?'#2e9e4f':'#3cb860'}" transform="rotate(${a})"/>`);
+ return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 Q14 -60 4 -112" stroke="#8a5a2b" stroke-width="11" fill="none" stroke-linecap="round"/><g transform="translate(4 -112)" class="sway">${l}<circle cx="-4" cy="6" r="6" fill="#6b3b1d"/><circle cx="6" cy="8" r="6" fill="#6b3b1d"/></g></g>`}
+const cloud=(y,s,d,dl)=>`<g class="cl" style="animation-duration:${d}s;animation-delay:${dl}s"><g transform="translate(0 ${y}) scale(${s})" fill="#fff" opacity=".92"><ellipse cx="60" cy="40" rx="60" ry="26"/><ellipse cx="100" cy="26" rx="40" ry="26"/><ellipse cx="30" cy="30" rx="30" ry="22"/></g></g>`;
+const PAL=[
+ {t:'#4fc3f7',b:'#e3f8ff',sea:'#1ea7c5',sea2:'#5fd0e2',m:'#7fc29a',sun:'#ffd23f',sand:'#f2d49b',g:'#3fa34d'},
+ {t:'#ff9a5a',b:'#ffe3a8',sea:'#1b8aa8',sea2:'#4fc0d6',m:'#9bb36a',sun:'#fff2a0',sand:'#f2d49b',g:'#3b8f4a'},
+ {t:'#ff7aa8',b:'#ffd6a5',sea:'#1a85b0',sea2:'#52bfdc',m:'#a46bb0',sun:'#fff1a8',sand:'#f2d49b',g:'#35974f'},
+ {t:'#38b6c9',b:'#d7fff6',sea:'#12a0b8',sea2:'#55d6d0',m:'#5fb59a',sun:'#ffe066',sand:'#f6e0a8',g:'#2f9d5a'},
+ {t:'#7ed6a2',b:'#f4ffd6',sea:'#1c9a9a',sea2:'#5fd0b0',m:'#4f9a6a',sun:'#ffe66d',sand:'#f2d49b',g:'#2a8a48'}];
+const PROP=[['gadang',.9,860,370],['joglo',.9,850,370],['pendet',.8,880,390],['pinisi',.9,870,380],['honai',.9,860,380]];
+function scene(i,top){const p=PAL[i],id='g'+(++UID);let waves='';for(let k=0;k<6;k++)waves+=`<path class="wv" style="animation-delay:-${k}s" d="M-80 ${470+k*40} q40 -16 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" fill="none" stroke="${p.sea2}" stroke-width="6" opacity=".7"/>`;
+ let prop='';if(i!=null&&!top&&PROP[i]){const q=PROP[i];prop=q[0]==='pinisi'?`<g transform="translate(900 420) scale(1.5)" class="bob">${ART.pinisi()}</g>`:`<g transform="translate(${q[2]} ${q[3]}) scale(${q[1]})">${ART[q[0]]().replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`}
+ return `<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.t}"/><stop offset="1" stop-color="${p.b}"/></linearGradient></defs>
+ <rect width="1280" height="720" fill="url(#${id})"/><circle cx="1060" cy="140" r="104" fill="${p.sun}" opacity=".35"/><circle cx="1060" cy="140" r="70" fill="${p.sun}"/>
+ ${cloud(70,1.1,70,0)}${cloud(150,.8,90,-30)}${cloud(40,.6,110,-60)}
+ <path d="M0 470 L110 360 L220 450 L350 330 L480 460 L620 380 L760 470 L900 350 L1040 460 L1180 380 L1280 450 V500 H0Z" fill="${p.m}"/>
+ <path d="M300 330 L350 330 L380 360 L320 360Z" fill="#fff" opacity=".5"/>
+ <rect y="460" width="1280" height="260" fill="${p.sea}"/>${waves}
+ <path d="M-20 720 V610 Q140 520 420 610 Q520 650 560 720Z" fill="${p.sand}"/><path d="M-20 720 V650 Q150 570 400 650 Q470 680 500 720Z" fill="${p.g}"/>
+ <path d="M840 720 Q900 640 1020 640 Q1160 630 1300 700 V720Z" fill="${p.sand}"/><path d="M900 720 Q960 670 1040 670 Q1160 668 1300 720Z" fill="${p.g}"/>
+ ${palm(120,640,1.1)}${palm(300,650,.9)}${palm(1110,690,1)}${palm(980,700,.7)}${prop}</svg>`}
+function fig(o){const k=o.skin||'#e9a972',arms=o.arms||`<path d="M70 88 Q54 112 60 136" stroke="${k}" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M130 88 Q146 112 140 136" stroke="${k}" stroke-width="14" fill="none" stroke-linecap="round"/>`;
+ return `<ellipse cx="100" cy="192" rx="52" ry="7" fill="rgba(0,0,0,.15)"/><path d="M72 128 H128 L142 188 H58Z" fill="${o.bot}"/>${o.botX||''}
+ <ellipse cx="84" cy="190" rx="13" ry="5" fill="#4a2a14"/><ellipse cx="116" cy="190" rx="13" ry="5" fill="#4a2a14"/>${arms}
+ <path d="M68 84 Q100 72 132 84 L127 134 H73Z" fill="${o.top}"/>${o.topX||''}
+ <path d="M70 86 Q62 98 60 110" stroke="${o.top}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M130 86 Q138 98 140 110" stroke="${o.top}" stroke-width="15" fill="none" stroke-linecap="round"/>
+ <rect x="92" y="66" width="16" height="16" fill="${k}"/><circle cx="100" cy="48" r="24" fill="${k}"/>
+ <path d="M76 48 Q76 20 100 22 Q124 20 124 48 Q112 34 100 34 Q88 34 76 48Z" fill="${o.hair||'#2a1a12'}"/>${o.head||''}
+ <circle cx="91" cy="51" r="3" fill="#2a1a12"/><circle cx="109" cy="51" r="3" fill="#2a1a12"/><ellipse cx="85" cy="58" rx="5" ry="3" fill="#ff8f8f" opacity=".7"/><ellipse cx="115" cy="58" rx="5" ry="3" fill="#ff8f8f" opacity=".7"/>
+ <path d="M93 58 Q100 66 107 58" stroke="#7a1f1f" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+const gold='#f4c542',dia=(c,y0,y1,x0,x1)=>{let s='';for(let y=y0;y<=y1;y+=14)for(let x=x0+((y-y0)/14%2?7:0);x<=x1;x+=14)s+=`<path d="M${x} ${y-4} l4 4 -4 4 -4-4z" fill="${c}"/>`;return s};
+const bun=`<circle cx="100" cy="20" r="11" fill="#2a1a12"/>`;
+const ART={
+ gadang:()=>B(`${GR}<g fill="#6b3b1d"><rect x="52" y="112" width="8" height="34"/><rect x="76" y="112" width="8" height="34"/><rect x="116" y="112" width="8" height="34"/><rect x="140" y="112" width="8" height="34"/></g>
+ <rect x="38" y="70" width="124" height="46" rx="4" fill="#c0562b"/><path d="M38 80 H162 M38 108 H162" stroke="${gold}" stroke-width="4"/><path d="M42 96 l8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8" stroke="${gold}" stroke-width="3" fill="none"/>
+ <rect x="90" y="84" width="20" height="32" rx="3" fill="#4a2410"/><rect x="50" y="84" width="26" height="14" fill="#ffe3a3"/><rect x="124" y="84" width="26" height="14" fill="#ffe3a3"/><path d="M88 116 h24 v6 h-24z M84 122 h32 v6 h-32z" fill="#8a5a2b"/>
+ <path d="M20 72 Q36 56 38 38 Q38 22 30 4 Q52 22 74 34 Q82 24 100 2 Q118 24 126 34 Q148 22 170 4 Q162 22 162 38 Q164 56 180 72Z" fill="#2f2a2a"/><path d="M44 64 Q60 54 70 40 M156 64 Q140 54 130 40" stroke="#6b5b5b" stroke-width="3" fill="none"/>`),
+ joglo:()=>B(`${GR}<rect x="26" y="118" width="148" height="10" fill="#b9a58a"/><rect x="50" y="86" width="100" height="32" fill="#5c3317"/><rect x="90" y="92" width="20" height="26" fill="#2c1608"/>
+ <g fill="#8a4b1f"><rect x="38" y="84" width="8" height="36"/><rect x="66" y="84" width="8" height="36"/><rect x="126" y="84" width="8" height="36"/><rect x="154" y="84" width="8" height="36"/></g>
+ <path d="M20 88 L62 54 H138 L180 88Z" fill="#c4572e"/><path d="M62 54 L84 30 H116 L138 54Z" fill="#d86b3a"/><path d="M84 30 L100 10 L116 30Z" fill="#c4572e"/>
+ <path d="M36 76 H164 M48 66 H152 M70 46 H130 M80 38 H120" stroke="#a23f1d" stroke-width="3"/><rect x="96" y="2" width="8" height="10" fill="${gold}"/>`),
+ honai:()=>B(`${GR}<rect x="54" y="92" width="92" height="46" rx="4" fill="#9a6232"/><path d="M70 92 V138 M86 92 V138 M114 92 V138 M130 92 V138" stroke="#7a4a22" stroke-width="3"/>
+ <path d="M34 98 C40 -10 160 -10 166 98 Q100 118 34 98Z" fill="#e0b24a"/><path d="M56 90 Q60 40 100 20 M144 90 Q140 40 100 20 M80 98 Q84 50 100 20 M120 98 Q116 50 100 20" stroke="#b8862b" stroke-width="3" fill="none"/>
+ <path d="M90 138 V114 Q100 102 110 114 V138Z" fill="#3b2410"/><circle cx="100" cy="14" r="6" fill="#b8862b"/>`),
+ tongkonan:()=>B(`${GR}<g fill="#5a3015"><rect x="56" y="104" width="8" height="42"/><rect x="92" y="104" width="8" height="42"/><rect x="136" y="104" width="8" height="42"/></g>
+ <rect x="46" y="66" width="108" height="42" fill="#7b3f1d"/><path d="M50 104 l8-16 8 16z M68 104 l8-16 8 16z M86 104 l8-16 8 16z M104 104 l8-16 8 16z M122 104 l8-16 8 16z" fill="${gold}"/><path d="M50 76 H150" stroke="#e63946" stroke-width="5"/><path d="M56 70 l6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8" stroke="#fff" stroke-width="3" fill="none"/>
+ <path d="M6 22 Q100 100 194 22 Q188 58 164 70 L36 70 Q12 58 6 22Z" fill="#a3481f"/><path d="M28 36 Q100 84 172 36 M40 52 Q100 88 160 52" stroke="#6b2d10" stroke-width="3" fill="none"/>`),
+ betang:()=>B(`<path d="M0 118 Q40 74 84 104 Q130 60 200 108 V150 H0Z" fill="#5fae4d" opacity=".6"/>${GR}<g fill="#6b3b1d">${[22,44,66,88,110,132,154,176].map(x=>`<rect x="${x}" y="100" width="6" height="46"/>`).join('')}</g>
+ <rect x="12" y="94" width="176" height="8" fill="#8a5a2b"/><rect x="18" y="64" width="164" height="32" fill="#b5702f"/>${[28,54,80,128,154].map(x=>`<rect x="${x}" y="72" width="18" height="16" fill="#ffe3a3"/>`).join('')}<rect x="94" y="70" width="12" height="26" fill="#3b2410"/>
+ <path d="M18 68 H182" stroke="${gold}" stroke-width="3" stroke-dasharray="7 4"/><path d="M6 66 L34 36 H166 L194 66Z" fill="#8c3b1c"/><path d="M30 52 H170 M20 60 H180" stroke="#6b2d10" stroke-width="3"/>
+ <path d="M168 104 L184 148" stroke="#6b3b1d" stroke-width="5"/><path d="M172 114 h10 M176 126 h10 M180 138 h10" stroke="#6b3b1d" stroke-width="4"/>`),
+ ulos:()=>A(fig({top:'#8b1d1d',bot:'#1f1f1f',botX:'<path d="M66 150 H134 M64 166 H136" stroke="#d94a3b" stroke-width="5"/><path d="M60 180 H140" stroke="#fff" stroke-width="3"/>',topX:`<path d="M70 84 L132 118 L127 134 L68 100Z" fill="#1d1d1d"/><path d="M72 92 L130 124 M70 100 L126 130" stroke="${gold}" stroke-width="3"/>`,head:`<path d="M78 34 Q100 22 122 34" stroke="${gold}" stroke-width="5" fill="none"/>`})),
+ bodo:()=>A(fig({top:'#ff8a3d',bot:'#2e9a6b',botX:'<path d="M64 140H138M60 160H142M60 178H142M80 130L72 188M100 130V188M120 130L128 188" stroke="#bff0d4" stroke-width="3" opacity=".8"/>',topX:'<path d="M84 90 Q100 104 116 90" stroke="#ffd0a0" stroke-width="5" fill="none"/>',head:bun+`<path d="M90 18 l-8-8 M110 18 l8-8" stroke="${gold}" stroke-width="4"/><circle cx="82" cy="9" r="4" fill="${gold}"/><circle cx="118" cy="9" r="4" fill="${gold}"/>`})),
+ kebaya:()=>A(fig({top:'#2fa38a',bot:'#8b5a2b',botX:dia('#f4d58a',140,182,66,134),topX:'<path d="M88 82 L100 112 L112 82" fill="#e8fff8"/><path d="M100 112 V134" stroke="#e8fff8" stroke-width="3"/>',head:bun+'<circle cx="92" cy="18" r="4" fill="#fff"/><circle cx="108" cy="18" r="4" fill="#fff"/><circle cx="100" cy="10" r="4" fill="#fff"/>'})),
+ udeng:()=>A(fig({top:'#fff',bot:'#c0392b',botX:dia(gold,142,184,68,132),topX:`<rect x="72" y="118" width="56" height="14" fill="${gold}"/>`,head:`<path d="M74 36 Q100 14 126 36 L124 44 Q100 28 76 44Z" fill="#f2b705"/><path d="M92 22 L108 22 L100 4Z" fill="#f2b705"/><path d="M80 38 Q100 24 120 38" stroke="#fff" stroke-width="3" fill="none"/>`})),
+ songket:()=>A(fig({top:'#6a2c91',bot:'#6a2c91',botX:dia(gold,134,184,68,132)+`<path d="M62 176 H138" stroke="${gold}" stroke-width="5"/>`,topX:`<path d="M72 96 H128 M74 112 H126" stroke="${gold}" stroke-width="3"/>`,head:`<path d="M76 34 Q100 20 124 34 L120 42 Q100 30 80 42Z" fill="${gold}"/>`})),
+ saman:()=>A(`<rect x="6" y="140" width="188" height="30" rx="8" fill="#c0392b"/><path d="M12 155 H188" stroke="${gold}" stroke-width="4" stroke-dasharray="8 5"/>`+[0,1,2,3,4].map(i=>{const x=28+i*36,up=i%2;return `<g transform="translate(${x} 0)"><ellipse cx="0" cy="146" rx="22" ry="9" fill="#1f1f2b"/><rect x="-14" y="86" width="28" height="60" rx="10" fill="#1f1f2b"/><rect x="-14" y="104" width="28" height="8" fill="#e63946"/>
+  <path d="${up?'M-12 94 L-22 70 M12 94 L22 70':'M-12 94 Q-22 110 -4 114 M12 94 Q22 110 4 114'}" stroke="#e9a972" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="0" cy="70" r="14" fill="#e9a972"/><path d="M-14 68 Q0 48 14 68 Q0 60 -14 68Z" fill="#241510"/><rect x="-14" y="64" width="28" height="4" fill="${gold}"/></g>`}).join('')),
+ piring:()=>A(fig({top:'#d62839',bot:'#7a1a2e',botX:dia(gold,140,184,68,132),arms:'<path d="M70 88 Q50 84 44 66" stroke="#e9a972" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M130 88 Q150 84 156 66" stroke="#e9a972" stroke-width="14" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="58" rx="22" ry="7" fill="#fff" stroke="#9ab" stroke-width="3"/><ellipse cx="158" cy="58" rx="22" ry="7" fill="#fff" stroke="#9ab" stroke-width="3"/>',head:`<path d="M76 32 L84 10 L94 28 L100 4 L106 28 L116 10 L124 32Z" fill="${gold}"/>`})),
+ pendet:()=>A(fig({top:'#f2b705',bot:'#e84a8a',botX:dia(gold,140,184,68,132),arms:'<path d="M70 88 Q46 96 36 112" stroke="#e9a972" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M130 88 Q152 82 158 68" stroke="#e9a972" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M140 66 h36 q-2 20 -18 20 q-16 0 -18 -20z" fill="#f4c542" stroke="#b8860b" stroke-width="3"/><circle cx="150" cy="60" r="7" fill="#ff9ccc"/><circle cx="164" cy="58" r="7" fill="#fff"/><circle cx="157" cy="52" r="6" fill="#ffd1e8"/><circle cx="24" cy="130" r="5" fill="#ff9ccc"/><circle cx="40" cy="142" r="5" fill="#fff"/><circle cx="14" cy="148" r="5" fill="#ffd1e8"/>',head:`<path d="M76 30 Q100 6 124 30Z" fill="${gold}"/><circle cx="82" cy="24" r="6" fill="#fff"/><circle cx="100" cy="14" r="6" fill="#fff"/><circle cx="118" cy="24" r="6" fill="#fff"/>`})),
+ reog:()=>A(`${[-66,-48,-30,-12,6,24,42,60].map((a,i)=>`<g transform="rotate(${a+3} 100 150)"><ellipse cx="100" cy="46" rx="13" ry="52" fill="${i%2?'#1fa6a0':'#2e9e4f'}"/><circle cx="100" cy="22" r="9" fill="#1b4f9c"/><circle cx="100" cy="22" r="4" fill="#ffd23f"/></g>`).join('')}
+ <ellipse cx="62" cy="130" rx="14" ry="20" fill="#b01c1c"/><ellipse cx="138" cy="130" rx="14" ry="20" fill="#b01c1c"/><ellipse cx="100" cy="142" rx="52" ry="44" fill="#d62828"/>
+ <path d="M52 112 Q100 88 148 112 L142 122 Q100 102 58 122Z" fill="${gold}"/><ellipse cx="80" cy="132" rx="13" ry="12" fill="#fff"/><ellipse cx="120" cy="132" rx="13" ry="12" fill="#fff"/><circle cx="82" cy="133" r="6" fill="#111"/><circle cx="118" cy="133" r="6" fill="#111"/>
+ <path d="M92 142 Q100 134 108 142 L106 152 H94Z" fill="#7a1010"/><path d="M70 164 Q100 184 130 164 L126 176 Q100 190 74 176Z" fill="#fff"/><path d="M66 100 L100 92 L134 100" stroke="#fff" stroke-width="4" fill="none"/>`),
+ pakarena:()=>A(fig({top:'#e84a8a',bot:'#1e90a8',botX:'<path d="M64 140H138M60 160H142M60 178H142M80 130L72 188M100 130V188M120 130L128 188" stroke="#bfefff" stroke-width="3" opacity=".8"/>',arms:'<path d="M70 88 Q44 98 40 120" stroke="#e9a972" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M130 88 Q156 78 160 54" stroke="#e9a972" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M160 58 L138 34 A34 34 0 0 1 182 34Z" fill="#f9d949" stroke="#c0392b" stroke-width="3"/><path d="M40 122 L14 132 A30 30 0 0 0 22 98Z" fill="#f9d949" stroke="#c0392b" stroke-width="3"/>',head:bun+`<circle cx="86" cy="12" r="4" fill="${gold}"/><circle cx="114" cy="12" r="4" fill="${gold}"/>`})),
+ rendang:()=>A(`${PL}<ellipse cx="66" cy="124" rx="28" ry="16" fill="#fffaf0"/><path d="M96 120 q8-20 30-14 q16-6 30 8 q4 20-14 24 q-14 8-30 0 q-20-2-16-18z" fill="#6e2f14"/><path d="M110 112 q10-8 22-2 M128 124 q12-4 20 4" stroke="#9a4a22" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="112" cy="132" rx="8" ry="4" fill="#e63946"/><ellipse cx="150" cy="116" rx="8" ry="4" fill="#e63946"/><path d="M92 100 Q130 74 166 104" stroke="#5aa02c" stroke-width="6" fill="none" stroke-linecap="round"/>${STEAM}`),
+ gudeg:()=>A(`${PL}<ellipse cx="62" cy="126" rx="26" ry="15" fill="#fffaf0"/><path d="M90 124 q4-22 34-20 q30-4 34 16 q-2 22-34 22 q-30 2-34-18z" fill="#b5651d"/>${[[104,112],[120,120],[136,112],[146,126],[112,132]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#d98a3a"/>`).join('')}<ellipse cx="126" cy="106" rx="16" ry="11" fill="#7a3d14"/><path d="M146 100 q16-6 18 8 q-6 12-18 6z" fill="#c7812e"/><path d="M96 134 q10 6 20 0" stroke="#7a3d14" stroke-width="5" fill="none"/>${STEAM}`),
+ pempek:()=>A(`${PL}${[0,1,2,3].map(i=>`<ellipse cx="${60+i*20}" cy="${118-i*3}" rx="13" ry="22" fill="#f2dcb0" stroke="#c9a46a" stroke-width="4" transform="rotate(-18 ${60+i*20} 118)"/><ellipse cx="${60+i*20}" cy="${118-i*3}" rx="5" ry="8" fill="#ffd23f" transform="rotate(-18 ${60+i*20} 118)"/>`).join('')}
+ <path d="M130 112 h40 q-2 26 -20 26 q-18 0 -20 -26z" fill="#d8c3a5"/><ellipse cx="150" cy="112" rx="20" ry="6" fill="#4a2410"/><circle cx="104" cy="140" r="9" fill="#bfe58f" stroke="#7cb342" stroke-width="3"/><circle cx="124" cy="144" r="9" fill="#bfe58f" stroke="#7cb342" stroke-width="3"/>`),
+ papeda:()=>A(`${PL}<path d="M40 128 q4-34 40-34 q36 0 38 30 q-6 16-40 16 q-34 0-38-12z" fill="#f4f2e4" stroke="#d8d4bc" stroke-width="3"/><path d="M66 108 q14-10 30-2" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <path d="M122 106 h50 q-2 34 -25 34 q-23 0 -25 -34z" fill="#d8c3a5"/><ellipse cx="147" cy="106" rx="25" ry="7" fill="#f2b705"/><ellipse cx="146" cy="104" rx="12" ry="4" fill="#ee8a3a"/><circle cx="160" cy="106" r="3" fill="#e63946"/>`),
+ coto:()=>A(`${PL}<path d="M34 100 H166 Q162 150 100 156 Q38 150 34 100Z" fill="#d8c3a5"/><ellipse cx="100" cy="100" rx="66" ry="14" fill="#7a4a1f"/>${[[76,98],[100,102],[124,98],[90,95],[112,96]].map(p=>`<rect x="${p[0]-8}" y="${p[1]-5}" width="16" height="10" rx="4" fill="#a8642c"/>`).join('')}<circle cx="86" cy="100" r="3" fill="#5aa02c"/><circle cx="114" cy="104" r="3" fill="#5aa02c"/><path d="M142 78 l12 12 -12 12 -12-12z" fill="#7cc04a" stroke="#4a8a2a" stroke-width="3"/><path d="M26 88 q10 -10 20 0z" fill="#9bd84a"/>${STEAM}`),
+ sate:()=>A(`${PL}${[0,1,2,3].map(i=>`<g transform="rotate(-24 100 120) translate(${i*12-16} ${i*6-14})"><rect x="28" y="116" width="120" height="4" fill="#d6b27a"/>${[0,1,2].map(j=>`<rect x="${52+j*22}" y="108" width="20" height="20" rx="6" fill="${(i+j)%2?'#8a4a1f':'#6e2f14'}"/>`).join('')}</g>`).join('')}
+ <path d="M136 126 h30 q-2 18 -15 18 q-13 0 -15 -18z" fill="#d8c3a5"/><ellipse cx="151" cy="126" rx="15" ry="5" fill="#a8642c"/><circle cx="52" cy="140" r="7" fill="#c2185b"/>`),
+ ribbon:()=>A(`${[20,50,80,110,140,170].map((x,i)=>`<circle cx="${x+0}" cy="${54+(i%2)*10}" r="14" fill="${['#e63946','#f4c542','#2d9cdb','#43b649','#8a46d6','#ff8a3d'][i]}" stroke="#fff" stroke-width="4"/>`).join('')}<path d="M10 80 h180 l-14 30 l14 30 h-180 l14-30z" fill="#fff" stroke="#c0262d" stroke-width="5"/><text x="100" y="106" text-anchor="middle" font-size="19" font-weight="900" fill="#c0262d" font-family="Trebuchet MS,sans-serif">Bhinneka</text><text x="100" y="130" text-anchor="middle" font-size="19" font-weight="900" fill="#c0262d" font-family="Trebuchet MS,sans-serif">Tunggal Ika</text>`),
+ friends:()=>A(`${[['#e9a972','#8b1d1d'],['#c98a5b','#2fa38a'],['#f1c27d','#f2b705'],['#a86b3c','#ff8a3d']].map((c,i)=>`<g transform="translate(${34+i*44} 0)"><rect x="-16" y="100" width="32" height="64" rx="12" fill="${c[1]}"/><circle cx="0" cy="82" r="17" fill="${c[0]}"/><path d="M-17 80 Q0 56 17 80 Q0 68 -17 80Z" fill="#2a1a12"/><circle cx="-6" cy="84" r="2.5" fill="#2a1a12"/><circle cx="6" cy="84" r="2.5" fill="#2a1a12"/><path d="M-5 91 Q0 96 5 91" stroke="#7a1f1f" stroke-width="2.5" fill="none"/></g>`).join('')}<path d="M50 118 H168" stroke="#e9a972" stroke-width="8" stroke-linecap="round"/><path d="M100 56 c-8-12-24 0-12 12 l12 10 12-10 c12-12-4-24-12-12z" fill="#e63946" transform="translate(-4 -20)"/>`),
+ bubbles:()=>A(`<g transform="translate(0 20)"><circle cx="56" cy="130" r="30" fill="#e9a972"/><path d="M26 124 Q56 84 86 124 Q56 108 26 124Z" fill="#2a1a12"/><circle cx="46" cy="132" r="4" fill="#2a1a12"/><circle cx="66" cy="132" r="4" fill="#2a1a12"/><path d="M46 144 Q56 154 66 144" stroke="#7a1f1f" stroke-width="3" fill="none"/>
+ <circle cx="146" cy="130" r="30" fill="#c98a5b"/><path d="M116 124 Q146 84 176 124 Q146 108 116 124Z" fill="#2a1a12"/><circle cx="136" cy="132" r="4" fill="#2a1a12"/><circle cx="156" cy="132" r="4" fill="#2a1a12"/><path d="M136 144 Q146 154 156 144" stroke="#7a1f1f" stroke-width="3" fill="none"/></g>
+ <rect x="10" y="22" width="86" height="44" rx="16" fill="#fff" stroke="#2d9cdb" stroke-width="4"/><text x="53" y="52" text-anchor="middle" font-size="24" font-weight="900" fill="#2d9cdb" font-family="Trebuchet MS,sans-serif">Halo!</text>
+ <rect x="108" y="10" width="84" height="44" rx="16" fill="#fff" stroke="#e0382d" stroke-width="4"/><text x="150" y="40" text-anchor="middle" font-size="24" font-weight="900" fill="#e0382d" font-family="Trebuchet MS,sans-serif">Hai!</text>`),
+ gotong:()=>A(`<rect x="14" y="96" width="172" height="12" rx="6" fill="#8a5a2b"/>${[44,100,156].map((x,i)=>`<g transform="translate(${x} 0)"><rect x="-15" y="112" width="30" height="58" rx="12" fill="${['#2fa38a','#f2b705','#e0382d'][i]}"/><circle cx="0" cy="88" r="17" fill="${['#e9a972','#c98a5b','#f1c27d'][i]}"/><path d="M-17 86 Q0 62 17 86 Q0 74 -17 86Z" fill="#2a1a12"/><circle cx="-6" cy="90" r="2.5" fill="#2a1a12"/><circle cx="6" cy="90" r="2.5" fill="#2a1a12"/><path d="M-5 97 Q0 102 5 97" stroke="#7a1f1f" stroke-width="2.5" fill="none"/><rect x="-14" y="170" width="10" height="18" fill="#5b3a1d"/><rect x="4" y="170" width="10" height="18" fill="#5b3a1d"/></g>`).join('')}`),
+ heart:()=>A(`<defs><clipPath id="hcl"><rect x="0" y="0" width="100" height="200"/></clipPath></defs><path id="hp" d="M100 170 C16 112 30 44 72 46 C90 46 100 60 100 72 C100 60 110 46 128 46 C170 44 184 112 100 170Z" fill="#fff" stroke="#c0262d" stroke-width="6"/><path d="M100 170 C16 112 30 44 72 46 C90 46 100 60 100 72Z" fill="#e63946"/><path d="M100 170 C16 112 30 44 72 46 C90 46 100 60 100 72 C100 60 110 46 128 46 C170 44 184 112 100 170Z" fill="none" stroke="#c0262d" stroke-width="6"/><circle cx="30" cy="30" r="6" fill="#ffd23f"/><circle cx="176" cy="40" r="8" fill="#ffd23f"/><circle cx="170" cy="150" r="5" fill="#ffd23f"/>`),
+ pinisi:()=>`<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" width="160" height="120"><path d="M10 84 H150 L132 108 H30Z" fill="#8a4b1f"/><path d="M10 84 H150" stroke="#e63946" stroke-width="6"/><rect x="78" y="14" width="5" height="70" fill="#5b3a1d"/><path d="M82 18 L136 78 H82Z" fill="#fff" stroke="#ddd" stroke-width="2"/><path d="M78 24 L30 78 H78Z" fill="#ffe9c0"/><path d="M82 14 L100 10 L82 6Z" fill="#e63946"/></svg>`};
+const PL='<ellipse cx="100" cy="132" rx="86" ry="32" fill="#fff" stroke="#e3dccb" stroke-width="3"/><ellipse cx="100" cy="128" rx="68" ry="23" fill="#f6f1e4"/>';
+const STEAM='<path d="M80 80 q-8-10 0-20 M100 76 q-8-10 0-20 M120 80 q-8-10 0-20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>';
+const NAME={gadang:'Rumah Gadang',joglo:'Rumah Joglo',honai:'Honai',tongkonan:'Tongkonan',betang:'Rumah Betang',ulos:'Ulos',bodo:'Baju Bodo',kebaya:'Kebaya & Jarik',udeng:'Udeng',songket:'Songket',saman:'Tari Saman',piring:'Tari Piring',pendet:'Tari Pendet',reog:'Tari Reog',pakarena:'Tari Pakarena',rendang:'Rendang',gudeg:'Gudeg',pempek:'Pempek',papeda:'Papeda',coto:'Coto Makassar',sate:'Sate'};
+const LV=[{n:'MUDAH',c:'#43b649',d:'Mengingat dan mengenali informasi dasar',pt:10},{n:'SEDANG',c:'#f5a31a',d:'Menghubungkan budaya dengan daerah asal dan cirinya',pt:20},{n:'SULIT',c:'#e5483c',d:'Menganalisis situasi dan menentukan sikap yang tepat',pt:30}];
+const MAXS=220;
+const mc=(p,o,e,art)=>{const opts=o.map(t=>t.charAt(0)==='*'?{text:t.slice(1),isCorrect:true}:{text:t,isCorrect:false});
+ if(opts.filter(x=>x.isCorrect).length!==1)throw new Error('Soal harus punya tepat 1 jawaban benar: '+p);return{k:'mc',p,o:opts,e,art}};
+const mt=(p,pairs,e)=>({k:'match',p,pairs,e});
+const D=[
+{id:1,title:'Jejak Rumah Adat',place:'Pulau Sumatera',icon:'gadang',badge:'Penjaga Rumah Adat',desc:'Kenali rumah adat dari berbagai daerah!',
+ story:['Halo, aku Nusa! Selamat datang di Nusantara. Negeri kita punya ratusan suku dengan budaya yang berbeda-beda.','Di Pulau Sumatera aku melihat rumah beratap seperti tanduk. Rumah apakah itu? Yuk, kita cari tahu!'],
+ cards:[
+ {art:'gadang',title:'Rumah Gadang',from:'Sumatera Barat · Suku Minangkabau',text:'Atapnya melengkung ke atas seperti tanduk kerbau. Rumahnya berbentuk panggung.',fun:'Satu rumah gadang dihuni keluarga besar.'},
+ {art:'joglo',title:'Rumah Joglo',from:'Jawa Tengah dan Yogyakarta',text:'Atapnya bersusun dan tinggi di tengah. Bagian depannya luas untuk menerima tamu.',fun:'Joglo banyak dibuat dari kayu jati yang kuat.'},
+ {art:'honai',title:'Honai',from:'Papua · Pegunungan (misalnya suku Dani)',text:'Bentuknya bulat dan beratap jerami. Ruangannya kecil agar hangat.',fun:'Daerah pegunungan Papua berudara dingin.'},
+ {art:'tongkonan',title:'Tongkonan',from:'Sulawesi Selatan · Suku Toraja',text:'Atapnya melengkung seperti perahu. Dindingnya dihias ukiran berwarna-warni.',fun:'Tongkonan jadi tempat keluarga besar berkumpul.'},
+ {art:'betang',title:'Rumah Betang',from:'Kalimantan · Suku Dayak',text:'Rumah panjang di atas tiang tinggi. Banyak keluarga tinggal bersama di dalamnya.',fun:'Hidup bersama mengajarkan rukun dan gotong royong.'},
+ {recap:1,text:'Rumah adat dibuat sesuai alam dan cara hidup warganya. Karena itu bentuknya berbeda-beda di tiap daerah.'}],
+ ch:{k:'match',title:'Pasangkan Rumah Adat',ins:'Ketuk gambar rumah, lalu ketuk namanya!',pairs:[['art:gadang','Rumah Gadang'],['art:honai','Honai'],['art:tongkonan','Tongkonan'],['art:betang','Rumah Betang']]},
+ q:[[
+  mc('Rumah adat apakah ini?',['*Rumah Gadang','Honai','Rumah Joglo'],'Ini Rumah Gadang. Atapnya melengkung seperti tanduk kerbau.','gadang'),
+  mc('Rumah adat yang bulat dan beratap jerami adalah ...',['*Honai','Tongkonan','Rumah Betang'],'Honai berbentuk bulat dengan atap jerami. Rumah ini ada di Papua.'),
+  mc('Rumah adat adalah ...',['*rumah tradisional suatu daerah','rumah yang hanya ada di kota','rumah yang sama di seluruh Indonesia'],'Rumah adat adalah rumah tradisional suatu daerah. Bentuknya berbeda-beda.')],[
+  mc('Rumah Gadang berasal dari daerah ...',['*Sumatera Barat','Papua','Kalimantan'],'Rumah Gadang berasal dari Sumatera Barat, rumah suku Minangkabau.'),
+  mc('Rumah panjang yang dihuni banyak keluarga Dayak bernama ...',['*Rumah Betang','Tongkonan','Honai'],'Rumah Betang dari Kalimantan dihuni banyak keluarga sekaligus.'),
+  mt('Pasangkan rumah adat dengan daerahnya!',[['art:tongkonan','Sulawesi Selatan'],['art:joglo','Jawa Tengah'],['art:honai','Papua']],'Tongkonan dari Sulawesi Selatan, Joglo dari Jawa Tengah, Honai dari Papua.')],[
+  mc('Dayu dari Papua bercerita tentang Honai. Rafi berkata, “Rumahnya aneh, kecil dan bulat!” Sikap yang tepat adalah ...',['menertawakan bentuknya','*bertanya mengapa Honai dibuat bulat','bilang rumah adatmu lebih bagus'],'Bentuk rumah adat punya alasan, misalnya agar hangat. Bertanya dengan sopan membuat kita belajar.'),
+  mc('Mengapa rumah adat tiap daerah berbeda-beda?',['*Karena alam dan cara hidup tiap daerah berbeda','Karena orang dulu ingin membuat yang aneh','Karena hanya satu daerah yang pandai membangun'],'Rumah adat menyesuaikan alam, bahan, dan cara hidup warganya.'),
+  mc('Kamu berkunjung ke rumah adat yang dipakai untuk upacara. Sikap yang baik adalah ...',['memegang ukiran sesukamu','*bertanya aturan dengan sopan dan menjaga rumah itu','mencoret dinding untuk kenang-kenangan'],'Rumah adat berharga bagi warganya. Kita menghormatinya dengan menjaga dan mengikuti aturannya.')]]},
+{id:2,title:'Warna-Warni Pakaian Adat',place:'Pulau Jawa',icon:'kebaya',badge:'Ahli Pakaian Adat',desc:'Kenali pakaian adat yang cantik dan penuh makna!',
+ story:['Kita tiba di Pulau Jawa! Di sini banyak kain batik yang indah. Batik diakui UNESCO sebagai warisan budaya dunia pada tahun 2009.','Pakaian adat dipakai saat upacara dan hari besar. Setiap daerah punya warna dan corak sendiri. Ayo kita kenali!'],
+ cards:[
+ {art:'kebaya',title:'Kebaya dan Jarik',from:'Jawa (juga dipakai di daerah lain)',text:'Kebaya adalah baju atasan. Dipadukan dengan kain batik yang disebut jarik.',fun:'Kebaya juga dipakai di Bali dan Sumatera dengan gaya berbeda.'},
+ {art:'ulos',title:'Ulos',from:'Sumatera Utara · Suku Batak',text:'Ulos adalah kain tenun khas Batak. Ulos diberikan sebagai tanda kasih sayang dan doa baik.',fun:'Kain ulos dibuat dengan alat tenun.'},
+ {art:'bodo',title:'Baju Bodo',from:'Sulawesi Selatan · Bugis dan Makassar',text:'Baju bodo longgar, berlengan pendek, dan berwarna cerah. Dipakai dengan sarung.',fun:'Sarung sutra Bugis disebut lipa’ sabbe.'},
+ {art:'udeng',title:'Udeng',from:'Bali',text:'Udeng adalah ikat kepala laki-laki Bali. Dipakai ke pura dan saat upacara adat.',fun:'Jawa punya ikat kepala bernama blangkon.'},
+ {art:'songket',title:'Songket',from:'Sumatera, Bali, Lombok, dan daerah lain',text:'Songket adalah kain tenun dengan benang emas atau perak yang berkilau.',fun:'Songket ditenun dengan tangan dan butuh waktu lama.'},
+ {recap:1,text:'Pakaian adat bukan hanya untuk bergaya. Ia punya makna dan dibuat dengan penuh ketekunan.'}],
+ ch:{k:'pick',title:'Pilih Pakaian Adat',ins:'Bantu temanmu memilih pakaian yang tepat!',rounds:[
+  {p:'Aku dari Bali. Aku mencari ikat kepala laki-laki untuk ke pura!',o:['udeng','ulos','songket'],a:'udeng',e:'Udeng adalah ikat kepala laki-laki Bali.'},
+  {p:'Aku dari tanah Batak. Aku mencari kain tenun tanda kasih sayang!',o:['bodo','ulos','kebaya'],a:'ulos',e:'Ulos adalah kain tenun khas suku Batak.'},
+  {p:'Aku dari Bugis. Aku mau baju longgar berlengan pendek dan sarung sutra!',o:['bodo','udeng','songket'],a:'bodo',e:'Baju bodo dipakai perempuan Bugis dan Makassar.'},
+  {p:'Aku dari Jawa. Aku mau kebaya dan kain batik!',o:['kebaya','ulos','udeng'],a:'kebaya',e:'Kebaya dipadukan dengan jarik, yaitu kain batik.'}]},
+ q:[[
+  mc('Ikat kepala laki-laki Bali ini bernama ...',['*Udeng','Ulos','Songket'],'Ini Udeng, ikat kepala laki-laki Bali.','udeng'),
+  mc('Kebaya Jawa dipadukan dengan kain batik yang disebut ...',['*jarik','ulos','udeng'],'Kebaya dipakai bersama jarik, yaitu kain batik.'),
+  mc('Pakaian adat biasanya dipakai pada ...',['*upacara adat dan acara penting','saat olahraga setiap hari','hanya saat hujan deras'],'Pakaian adat dipakai pada upacara dan acara penting.')],[
+  mc('Baju bodo dipakai suku ...',['*Bugis dan Makassar','Dayak','Dani'],'Baju bodo dari Sulawesi Selatan, dipakai suku Bugis dan Makassar.'),
+  mc('Ulos adalah kain tenun khas daerah ...',['*Sumatera Utara','Papua','Bali'],'Ulos berasal dari Sumatera Utara, kain suku Batak.'),
+  mt('Pasangkan pakaian adat dengan daerahnya!',[['art:udeng','Bali'],['art:ulos','Sumatera Utara'],['art:bodo','Sulawesi Selatan']],'Udeng dari Bali, ulos dari Sumatera Utara, baju bodo dari Sulawesi Selatan.')],[
+  mc('Di pentas budaya, temanmu memakai baju adat daerahnya. Ada yang berbisik, “Bajunya aneh.” Sikap yang tepat adalah ...',['ikut menertawakan','*memuji bajunya dan bertanya maknanya','menyuruhnya ganti baju'],'Memuji dan bertanya menunjukkan kita menghargai budaya teman.'),
+  mc('Kebaya dipakai di Jawa, Bali, dan Sumatera dengan gaya berbeda. Artinya ...',['*satu budaya bisa punya banyak versi di berbagai daerah','hanya satu daerah yang boleh memakai kebaya','daerah lain yang memakainya salah'],'Satu budaya bisa dimiliki dan dikembangkan banyak daerah.'),
+  mc('Kamu ingin memakai ulos saat pentas. Sikap yang paling tepat ...',['meminjam tanpa izin','*bertanya cara dan makna memakainya kepada yang paham','memakai sembarangan karena hanya kain'],'Ulos punya makna. Bertanya kepada yang paham adalah sikap menghargai.')]]},
+{id:3,title:'Gerak Tari Nusantara',place:'Pulau Bali',icon:'pendet',badge:'Penari Nusantara',desc:'Kenali tarian dari berbagai daerah!',
+ story:['Selamat datang di Bali! Dengar suara gamelan? Para penari sedang bersiap.','Tari adalah cerita yang dibawakan lewat gerak. Ada tari untuk menyambut tamu, bercerita, dan bersyukur.'],
+ cards:[
+ {art:'saman',title:'Tari Saman',from:'Aceh · Suku Gayo',text:'Penari duduk berbaris dan bergerak serempak. Mereka menepuk tangan dan dada dengan irama makin cepat.',fun:'UNESCO mengakui Tari Saman sebagai warisan budaya.'},
+ {art:'piring',title:'Tari Piring',from:'Sumatera Barat · Minangkabau',text:'Penari membawa piring di kedua tangan sambil bergerak lincah.',fun:'Dulu tari ini ungkapan syukur atas hasil panen.'},
+ {art:'pendet',title:'Tari Pendet',from:'Bali',text:'Tari penyambutan tamu. Penari membawa wadah berisi bunga lalu menaburkannya.',fun:'Bali juga punya Tari Kecak dengan suara “cak-cak-cak”.'},
+ {art:'reog',title:'Tari Reog Ponorogo',from:'Jawa Timur',text:'Penari memakai topeng singa besar dengan hiasan bulu merak di atasnya.',fun:'Topengnya sangat berat. Penarinya harus kuat.'},
+ {art:'pakarena',title:'Tari Pakarena',from:'Sulawesi Selatan',text:'Gerakannya lemah lembut dan pelan. Penari sering memegang kipas.',fun:'Tarian ini diiringi gendang dan musik tradisional.'},
+ {recap:1,text:'Tiap tari punya cerita dan makna. Satu daerah juga bisa punya banyak tarian.'}],
+ ch:{k:'simon',title:'Ikuti Gerak Saman',ins:'Lihat urutan gerak, lalu ulangi dengan mengetuk tombol!',lens:[2,3,4,5]},
+ q:[[
+  mc('Tari dengan topeng singa dan bulu merak ini adalah ...',['*Tari Reog','Tari Saman','Tari Piring'],'Ini Tari Reog dari Ponorogo, Jawa Timur.','reog'),
+  mc('Tari yang dibawakan duduk berbaris sambil bertepuk adalah ...',['*Tari Saman','Tari Pendet','Tari Reog'],'Penari Saman duduk berbaris dan bergerak serempak.'),
+  mc('Tari Pendet dibawakan untuk ...',['*menyambut tamu','berperang','mengusir hujan'],'Tari Pendet dari Bali dibawakan untuk menyambut tamu.')],[
+  mc('Tari Piring berasal dari ...',['*Sumatera Barat','Bali','Jawa Timur'],'Tari Piring berasal dari Sumatera Barat.'),
+  mc('Tari Saman berasal dari daerah ...',['*Aceh','Sulawesi Selatan','Bali'],'Tari Saman berasal dari Aceh, dari suku Gayo.'),
+  mt('Pasangkan tarian dengan daerahnya!',[['art:pendet','Bali'],['art:reog','Jawa Timur'],['art:pakarena','Sulawesi Selatan']],'Pendet dari Bali, Reog dari Jawa Timur, Pakarena dari Sulawesi Selatan.')],[
+  mc('Temanmu menari Pendet di sekolah. Ada yang bilang, “Tari daerahku lebih bagus.” Sikap yang tepat adalah ...',['setuju bahwa tarianmu paling bagus','*bertepuk tangan dan menghargai semua tarian','meminta penari berhenti'],'Setiap tari punya keindahan dan makna sendiri.'),
+  mc('Bali punya Tari Pendet dan Tari Kecak. Artinya ...',['*satu daerah bisa punya banyak tarian','Bali hanya boleh punya satu tarian','Tari Kecak berasal dari Aceh'],'Satu daerah bisa punya banyak tarian.'),
+  mc('Kamu ingin belajar tari daerah. Cara yang baik adalah ...',['*berlatih di sanggar dan menghormati maknanya','mengubah gerakan seenaknya lalu mengejek aslinya','menertawakan penari yang tampil'],'Belajar dari guru atau sanggar dan menghormati makna tari adalah sikap yang baik.')]]},
+{id:4,title:'Petualangan Rasa',place:'Pulau Sulawesi',icon:'rendang',badge:'Juru Cicip Nusantara',desc:'Kenali makanan tradisional yang lezat!',
+ story:['Wah, perutku keroncongan! Kita sudah sampai di Sulawesi dan aroma masakan enak ada di mana-mana.','Makanan tradisional dibuat dari bahan dan rempah di sekitar daerahnya. Yuk, kenali rasa Nusantara!'],
+ cards:[
+ {art:'rendang',title:'Rendang',from:'Sumatera Barat · Minangkabau',text:'Daging yang dimasak lama dengan santan dan rempah. Rasanya gurih dan pedas.',fun:'Dimasak lama sampai bumbunya meresap dan mengering.'},
+ {art:'gudeg',title:'Gudeg',from:'Yogyakarta, Jawa',text:'Dibuat dari nangka muda yang dimasak dengan santan dan gula. Rasanya manis.',fun:'Biasanya dimakan dengan nasi, telur, dan ayam.'},
+ {art:'pempek',title:'Pempek',from:'Palembang, Sumatera Selatan',text:'Dibuat dari ikan dan sagu atau tapioka. Dimakan dengan kuah cuko yang asam, manis, dan pedas.',fun:'Ada banyak jenis pempek, misalnya kapal selam.'},
+ {art:'papeda',title:'Papeda',from:'Papua dan Maluku',text:'Dibuat dari sagu. Teksturnya lengket dan dimakan bersama kuah ikan kuning.',fun:'Sagu adalah makanan pokok di beberapa daerah timur.'},
+ {art:'coto',title:'Coto Makassar',from:'Sulawesi Selatan',text:'Sup daging berbumbu kacang dan rempah. Biasanya dimakan dengan ketupat atau burasa.',fun:'Rasanya gurih dan kaya rempah.'},
+ {art:'sate',title:'Sate',from:'Banyak daerah di Indonesia',text:'Sate ada di Madura, Padang, dan Bali. Bumbu dan dagingnya berbeda-beda.',fun:'Satu jenis makanan bisa ada di banyak daerah.'},
+ {recap:1,text:'Makanan tradisional lahir dari bahan dan rempah di sekitar daerahnya. Satu jenis makanan bisa punya banyak versi.'}],
+ ch:{k:'pick',title:'Warung Nusantara',ins:'Layani pembeli dengan memilih makanan yang tepat!',rounds:[
+  {p:'Aku mau makanan lengket dari sagu, khas Papua!',o:['papeda','gudeg','sate'],a:'papeda',e:'Papeda terbuat dari sagu dan dimakan dengan kuah ikan.'},
+  {p:'Aku mau daging pedas berbumbu santan dari Minangkabau!',o:['rendang','pempek','coto'],a:'rendang',e:'Rendang berasal dari Minangkabau, Sumatera Barat.'},
+  {p:'Aku dari Palembang. Aku mau ikan dengan kuah cuko!',o:['gudeg','pempek','papeda'],a:'pempek',e:'Pempek berasal dari Palembang dan dimakan dengan cuko.'},
+  {p:'Aku mau makanan manis dari nangka muda, khas Yogyakarta!',o:['coto','rendang','gudeg'],a:'gudeg',e:'Gudeg dibuat dari nangka muda dan berasal dari Yogyakarta.'}]},
+ q:[[
+  mc('Makanan ini bernama ...',['*Rendang','Gudeg','Pempek'],'Ini Rendang, daging berbumbu santan dan rempah.','rendang'),
+  mc('Papeda dibuat dari ...',['*sagu','nasi','kentang'],'Papeda dibuat dari sagu.'),
+  mc('Bahan utama gudeg adalah ...',['*nangka muda','ikan','mi'],'Gudeg dibuat dari nangka muda.')],[
+  mc('Coto Makassar berasal dari ...',['*Sulawesi Selatan','Sumatera Selatan','Yogyakarta'],'Coto Makassar berasal dari Sulawesi Selatan.'),
+  mc('Pempek berasal dari kota ...',['*Palembang','Yogyakarta','Makassar'],'Pempek berasal dari Palembang, Sumatera Selatan.'),
+  mt('Pasangkan makanan dengan daerahnya!',[['art:rendang','Sumatera Barat'],['art:gudeg','Yogyakarta'],['art:papeda','Papua dan Maluku']],'Rendang dari Sumatera Barat, gudeg dari Yogyakarta, papeda dari Papua dan Maluku.')],[
+  mc('Temanmu membawa bekal papeda. Ada yang berkata, “Makanannya aneh, lengket!” Sikap yang tepat adalah ...',['mengejeknya','*bertanya cara memakannya dan mencicipi dengan sopan','menyuruhnya membuangnya'],'Makanan tiap daerah punya cita rasa sendiri. Bertanya dan mencoba menunjukkan sikap menghargai.'),
+  mc('Sate ada di Madura, Padang, dan Bali dengan rasa berbeda. Artinya ...',['*satu jenis makanan bisa punya banyak versi daerah','hanya Madura yang berhak membuat sate','sate versi lain pasti salah'],'Satu makanan bisa dibuat banyak daerah dengan ciri khas masing-masing.'),
+  mc('Kamu diundang makan di rumah teman beda suku dan ada makanan yang baru kamu lihat. Sikap yang baik adalah ...',['*berterima kasih, mencicipi, dan bertanya dengan sopan','berkata “Menjijikkan!”','pergi tanpa pamit'],'Berterima kasih dan bertanya itu sopan. Jika kamu alergi, katakan dengan sopan.')]]},
+{id:5,title:'Sahabat Keberagaman',place:'Pulau Papua',icon:'friends',badge:'Sahabat Keberagaman',desc:'Belajar bersikap menghargai perbedaan!',
+ story:['Kita sampai di Papua, ujung timur perjalanan kita! Di sini kamu bertemu teman dari berbagai daerah.','Indonesia punya semboyan Bhinneka Tunggal Ika: berbeda-beda tetapi tetap satu. Yuk, jadi sahabat keberagaman!'],
+ cards:[
+ {art:'ribbon',title:'Bhinneka Tunggal Ika',from:'Semboyan Indonesia',text:'Artinya berbeda-beda tetapi tetap satu. Kita berbeda suku, bahasa, dan adat, tetapi satu bangsa.',fun:'Indonesia punya ratusan suku dan bahasa daerah.'},
+ {art:'friends',title:'Saling Menghormati',from:'Sikap sehari-hari',text:'Hargai teman yang berbeda budaya, suku, agama, atau cara bicara. Jangan mengejek.',fun:'Semua anak berhak punya teman.'},
+ {art:'bubbles',title:'Mau Belajar',from:'Sikap sehari-hari',text:'Bertanya dengan sopan dan mau mencoba hal baru, seperti mencicipi makanan daerah lain.',fun:'Bertanya adalah awal pertemanan.'},
+ {art:'gotong',title:'Gotong Royong',from:'Sikap sehari-hari',text:'Bekerja sama tanpa membeda-bedakan teman. Pekerjaan jadi lebih ringan dan menyenangkan.',fun:'Gotong royong ada di banyak daerah Indonesia.'},
+ {art:'heart',title:'Menjaga Budaya',from:'Tugas kita bersama',text:'Ikut melestarikan budaya: belajar tari, memakai bahasa daerah, dan merawat rumah adat.',fun:'Budaya tetap hidup jika anak-anak mau belajar.'},
+ {recap:1,text:'Perbedaan membuat Indonesia kaya. Hargai teman, belajar budaya lain, dan tetap bersatu!'}],
+ ch:{k:'pick',title:'Sikap Sahabat',ins:'Apakah sikap ini menghargai keberagaman?',rounds:[
+  {p:'Rani memuji baju adat temannya yang berbeda daerah.',o:['Menghargai','Kurang tepat'],a:'Menghargai',e:'Memuji pakaian teman menunjukkan kita menghargai budayanya.',fix:1},
+  {p:'Doni menertawakan logat bicara temannya.',o:['Menghargai','Kurang tepat'],a:'Kurang tepat',e:'Logat tiap daerah berbeda. Mengejek bisa menyakiti hati teman.',fix:1},
+  {p:'Sari mengajak teman beda suku bermain bersama.',o:['Menghargai','Kurang tepat'],a:'Menghargai',e:'Mengajak bermain membuat semua teman merasa diterima.',fix:1},
+  {p:'Ali tidak mau sekelompok dengan teman yang berbeda adat.',o:['Menghargai','Kurang tepat'],a:'Kurang tepat',e:'Kita bisa belajar dari teman yang berbeda. Semua bisa berteman.',fix:1}]},
+ q:[[
+  mc('Bhinneka Tunggal Ika berarti ...',['*berbeda-beda tetapi tetap satu','semua harus sama','setiap daerah berjalan sendiri'],'Bhinneka Tunggal Ika artinya berbeda-beda tetapi tetap satu.','ribbon'),
+  mc('Sikap menghargai perbedaan budaya adalah ...',['*tidak mengejek teman yang berbeda budaya','memilih teman yang sama saja','menyuruh orang mengikuti budayamu'],'Menghargai berarti tidak mengejek dan menerima perbedaan.'),
+  mc('Indonesia memiliki banyak ...',['*suku, bahasa, dan budaya','suku tetapi satu bahasa','bahasa tetapi satu budaya'],'Indonesia kaya akan suku, bahasa, dan budaya.')],[
+  mc('Contoh sikap menghargai teman berbeda budaya adalah ...',['*mendengarkan temanmu menceritakan tradisinya','memotong pembicaraan dan mengejek','menjauhi temanmu'],'Mendengarkan cerita teman menunjukkan kita menghargai budayanya.'),
+  mc('Teman baru berbicara dengan logat daerah berbeda. Sikap baik adalah ...',['*mendengarkan sabar dan bertanya jika belum paham','menirukan sambil mengejek','pura-pura tidak mendengar'],'Logat adalah ciri daerah. Kita boleh bertanya dengan sopan.'),
+  mt('Pasangkan sikap dengan contohnya!',[['Saling menghormati','Tidak mengejek logat teman'],['Gotong royong','Membersihkan kelas bersama'],['Mau belajar','Mencicipi makanan daerah lain']],'Itulah contoh sikap menghargai keberagaman dalam kehidupan sehari-hari.')],[
+  mc('Murid baru dari Papua membawa noken, tas rajut khas Papua. Teman-teman memandanginya heran. Sebaiknya kamu ...',['*memperkenalkan diri dan bertanya tentang noken dengan ramah','berbisik dan menertawakannya','memintanya tidak membawanya lagi'],'Noken adalah tas rajut khas Papua. Bertanya dengan ramah membuat teman merasa diterima.','' ),
+  mc('Saat kerja kelompok, ada yang tidak mau sekelompok dengan teman beda suku. Kamu berkata ...',['*“Kita semua teman, mari bekerja bersama.”','“Setuju, pilih teman sesuku saja.”','“Biarkan saja.”'],'Mengajak bekerja bersama menunjukkan sikap persatuan.'),
+  mc('Mengapa kita perlu menjaga budaya sendiri dan menghargai budaya lain?',['*Karena keberagaman adalah kekayaan yang menyatukan kita','Karena budaya sendiri selalu paling benar','Karena budaya lain tidak penting'],'Keberagaman adalah kekayaan bangsa. Menjaga dan menghargainya membuat kita bersatu.')]]}
+];
+/* ---------- inti ---------- */
+const stage=$('#stage'),fx=$('#fx'),wipe=$('#wipe'),modal=$('#modal');
+function fit(){const w=innerWidth,h=innerHeight,s=Math.min(w/1280,h/720);stage.style.transform=`translate(-50%,-50%) scale(${s})`;$('#rot').classList.toggle('on',h>w*1.05&&w<1000)}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));fit();
+let busy=false;
+function show(id){$$('.screen').forEach(s=>s.classList.remove('on'));$('#s-'+id).classList.add('on');$('#gicons').style.display='flex';SCR[id]&&SCR[id]()}
+function go(id,pre){if(busy)return;busy=true;wipe.className='cover';setTimeout(()=>{closeModal();pre&&pre();show(id);wipe.className='out';setTimeout(()=>{wipe.style.transition='none';wipe.className='';void wipe.offsetWidth;wipe.style.transition='';busy=false},400)},400)}
+function openModal(h){modal.innerHTML=h;modal.classList.add('on')}
+function closeModal(){modal.classList.remove('on');modal.innerHTML=''}
+function confetti(){const c=['#e63946','#ffd23f','#2d9cdb','#43b649','#8a46d6','#ff8a3d'];for(let i=0;i<60;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*1280}px;background:${c[i%6]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.8}s`;fx.appendChild(e);setTimeout(()=>e.remove(),5000)}}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;stage.appendChild(e);setTimeout(()=>e.remove(),1600)}
+stage.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;play('click');const r=stage.getBoundingClientRect(),sc=r.width/1280,x=(e.clientX-r.left)/sc,y=(e.clientY-r.top)/sc;
+ for(let i=0;i<7;i++){const s=document.createElement('i');s.className='spark';s.textContent='★';s.style.left=x+'px';s.style.top=y+'px';const a=Math.random()*6.28,d=40+Math.random()*50;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');fx.appendChild(s);setTimeout(()=>s.remove(),650)}});
+stage.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled||busy)return;const f=ACT[b.dataset.act];f&&f(b,e)});
+const totalScore=()=>SAVE.best.reduce((a,b)=>a+(b?b.score:0),0),doneCount=()=>SAVE.best.filter(Boolean).length,totalStars=()=>SAVE.best.reduce((a,b)=>a+(b?b.stars:0),0);
+function syncIcons(){$('#bMus').classList.toggle('off',!SAVE.mus);$('#bSfx').classList.toggle('off',!SAVE.sfx)}
+const FSOK=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);if(!FSOK)$('#bFs').style.display='none';
+function tryFs(){try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){const p=f.call(d);if(p&&p.then)p.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}}
+const SCR={};
+/* ---------- aksi tombol ---------- */
+const ACT={
+ tMus(){SAVE.mus=!SAVE.mus;persist();syncIcons();if(SAVE.mus)startMusic();else{clearTimeout(SND.t);SND.t=null}},
+ tSfx(){SAVE.sfx=!SAVE.sfx;persist();syncIcons()},
+ fs(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else tryFs()},
+ start(){ac();startMusic();if(matchMedia('(pointer:coarse)').matches)tryFs();go('goal',()=>{GOAL_FROM='start'})},
+ help(){openModal(`<div class="panel hp"><h2>📖 Petunjuk Bermain</h2><ol>
+ <li><i>1</i>Ketuk pulau yang bersinar di peta untuk memulai misi.</li>
+ <li><i>2</i>Baca cerita dan materi. Ketuk ◀ ▶ untuk berpindah kartu.</li>
+ <li><i>3</i>Selesaikan tantangan seru di setiap misi.</li>
+ <li><i>4</i>Jawab kuis 3 tingkat: Mudah (10 poin), Sedang (20), Sulit (30).</li>
+ <li><i>5</i>Kumpulkan bintang ⭐ dan skor untuk membuka pulau berikutnya!</li></ol>
+ <div style="text-align:center;margin-top:14px"><button class="btn" data-act="closeM">MENGERTI!</button></div></div>`)},
+ closeM(){closeModal()},
+ goal(){go('goal',()=>{GOAL_FROM='title'})},
+ goalNext(){if(GOAL_FROM==='start')go('map');else go('title')},
+ home(){go('title')},
+ toMap(){go('map')},
+ node(b){const i=+b.dataset.i,locked=i>0&&!SAVE.best[i-1];if(locked){b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),450);play('no');$('#mapSay').textContent='Selesaikan misi sebelumnya dulu ya!';return}
+  const m=D[i],bs=SAVE.best[i];
+  openModal(`<div class="panel prev"><div class="pa">${ART[m.icon]()}</div><div style="flex:1"><span class="chip" style="background:#2d9cdb">MISI ${m.id}</span><h3>${m.title}</h3><p>📍 ${m.place}<br>${m.desc}</p>
+  <div style="display:flex;gap:4px;height:40px;margin-bottom:8px">${[0,1,2].map(k=>`<span style="width:40px">${star(bs&&bs.stars>k)}</span>`).join('')}<b style="margin-left:10px;font-size:26px;line-height:40px">${bs?'Skor terbaik: '+bs.score:'Belum dimainkan'}</b></div>
+  <button class="btn sm" data-act="play" data-i="${i}">▶ MAIN</button> <button class="btn sm red" data-act="closeM">BATAL</button></div></div>`)},
+ play(b){startMission(+b.dataset.i)},
+ final(){go('final')},
+ again(){openModal(`<div class="panel hp" style="width:800px;text-align:center"><h2>Ulangi dari awal?</h2><p style="font-size:30px;font-weight:700;margin-bottom:18px">Semua bintang dan skor akan dihapus.</p><button class="btn sm" data-act="reset">YA, ULANGI</button> <button class="btn sm red" data-act="closeM">TIDAK</button></div>`)},
+ reset(){SAVE.best=[null,null,null,null,null];persist();go('map')}
+};
+let GOAL_FROM='title';
+/* ---------- beranda ---------- */
+SCR.title=()=>{syncIcons();$('#s-title').innerHTML=`<div class="bg">${scene(0,1)}</div>
+ <div class="logo"><div class="l1">PETUALANGAN</div><div class="l2">BUDAYA NUSANTARA</div><div class="ribbon">Misi Mengenal Keberagaman Indonesia</div></div>
+ <div class="gTitle bob">${guide('happy')}</div><div class="bubble" style="left:300px;top:480px;width:400px;font-size:27px">Halo! Aku Nusa. Ayo jelajahi Nusantara!</div>
+ <div class="menu"><button class="btn big pulse" data-act="start">▶ START</button><button class="btn blue" data-act="help">PETUNJUK</button><button class="btn orange" data-act="goal">TUJUAN</button></div>
+ <div class="foot">Untuk Kelas IV SD · Fase B</div>`};
+/* ---------- tujuan pembelajaran ---------- */
+SCR.goal=()=>{$('#s-goal').innerHTML=`<div class="bg">${scene(1,1)}</div><div class="gBig" style="left:20px;bottom:-40px;width:340px">${guide('cheer')}</div>
+ <div class="panel goal"><h2>🎯 Tujuan Belajar</h2><div class="obj">Peserta didik mampu mengenali berbagai bentuk keberagaman budaya Indonesia, mengidentifikasi contoh budaya dari beberapa daerah, serta menunjukkan sikap menghargai perbedaan budaya dalam kehidupan sehari-hari.</div>
+ <div class="tri"><div><b>🔍</b>Mengenali keberagaman budaya</div><div><b>🗺️</b>Mengenal contoh budaya daerah</div><div><b>🤝</b>Menghargai perbedaan</div></div>
+ <div style="text-align:center"><button class="btn" style="position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);white-space:nowrap" data-act="goalNext">${GOAL_FROM==='start'?'MULAI PETUALANGAN ▶':'◀ KEMBALI'}</button></div></div>`};
+/* ---------- peta petualangan ---------- */
+const NODES=[[175,330],[555,520],[800,525],[868,300],[1130,445]];
+const ISL=[['M60 220 C90 190 150 205 200 260 C250 310 300 370 330 430 C340 460 310 480 280 470 C220 450 150 400 100 330 C70 290 45 250 60 220Z','SUMATERA',200,420],
+ ['M430 220 C470 170 560 160 620 190 C680 220 700 290 680 350 C650 400 580 410 520 390 C450 370 400 310 410 260 C412 245 420 230 430 220Z','KALIMANTAN',545,285],
+ ['M350 530 C410 510 510 520 600 525 C680 530 740 535 770 550 C750 575 680 570 600 565 C500 565 420 580 360 555 C345 550 340 540 350 530Z','JAWA',440,552],
+ ['M770 512 C790 490 850 490 870 510 C885 535 860 560 825 562 C790 564 760 540 770 512Z','BALI',0,0],
+ ['M830 220 C860 205 900 215 905 245 C910 275 880 285 885 315 C890 335 930 325 960 345 C990 360 980 380 950 375 C920 370 895 360 888 380 C884 415 905 450 890 475 C870 475 850 445 850 405 C850 375 830 355 800 350 C780 345 790 315 815 295 C835 280 820 245 830 220Z','SULAWESI',925,260],
+ ['M1020 350 C1070 320 1150 330 1210 360 C1250 380 1260 420 1240 460 C1220 520 1150 540 1090 520 C1040 500 1030 460 1020 430 C1000 400 1000 370 1020 350Z','PAPUA',1130,362],
+ ['M985 262 C1005 250 1030 262 1022 282 C1008 292 985 282 985 262Z M1040 300 C1056 294 1068 304 1060 316 C1048 322 1036 314 1040 300Z','',0,0]];
+function mapSVG(){let isl='';ISL.forEach(s=>{isl+=`<path d="${s[0]}" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.35)" stroke-width="44" stroke-linejoin="round"/>`});
+ ISL.forEach(s=>{isl+=`<path d="${s[0]}" fill="#43a85a" stroke="#f6dd9b" stroke-width="12" stroke-linejoin="round"/>`;if(s[1])isl+=`<text x="${s[2]}" y="${s[3]}" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" opacity=".85" font-family="Trebuchet MS,sans-serif" letter-spacing="3">${s[1]}</text>`});
+ let waves='';for(let k=0;k<9;k++)waves+=`<path class="wv" style="animation-delay:-${k}s" d="M-80 ${130+k*70} q40 -16 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" fill="none" stroke="#fff" stroke-width="5" opacity=".25"/>`;
+ let path='',pd=`M${NODES[0]} Q330 470 ${NODES[1]} Q700 580 ${NODES[2]} Q860 430 ${NODES[3]} Q1010 340 ${NODES[4]}`;
+ path=`<path d="${pd}" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="4 18" stroke-linecap="round" opacity=".9"/>`;
+ const deco=`${palm(210,360,.55)}${palm(300,445,.45)}${palm(520,330,.5)}${palm(600,300,.45)}${palm(470,545,.4)}${palm(905,420,.45)}${palm(1180,500,.5)}${palm(1090,420,.45)}
+ <path d="M1100 480 l30 -50 30 50Z" fill="#8a6b4f"/><path d="M1130 430 l12 20 h-24Z" fill="#fff"/><path d="M640 530 l22 -40 22 40Z" fill="#7a5a3f"/>`;
+ return `<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#53d3e8"/><stop offset="1" stop-color="#1b8fb0"/></linearGradient></defs><rect width="1280" height="720" fill="url(#sea)"/>${waves}${isl}${deco}${path}
+ <g transform="translate(1160 190)"><circle r="44" fill="#fff8e6" stroke="#8a4b1f" stroke-width="5"/><path d="M0 -38 L8 0 L0 38 L-8 0Z" fill="#e0382d"/><path d="M-38 0 L0 -8 L38 0 L0 8Z" fill="#8a4b1f"/><text y="-48" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">U</text></g>
+ <g transform="translate(70 600)" class="bob"><ellipse rx="40" ry="14" fill="#fff" opacity=".4"/></g></svg>`}
+SCR.map=()=>{syncIcons();const dn=doneCount(),cur=dn<5?dn:-1;let nodes='';
+ D.forEach((m,i)=>{const lock=i>0&&!SAVE.best[i-1],b=SAVE.best[i],st=b?b.stars:0;
+  nodes+=`<button class="node ${lock?'lock':''} ${i===cur?'cur':''}" data-act="node" data-i="${i}" style="left:${NODES[i][0]}px;top:${NODES[i][1]}px"><div class="medal">${ART[m.icon]()}<span class="num">${m.id}</span>${lock?'<span class="lk">🔒</span>':''}</div><div class="sign">${m.title}</div><div class="st">${[0,1,2].map(k=>star(st>k)).join('')}</div></button>`});
+ const say=dn===0?'Ketuk pulau yang bersinar untuk memulai misi!':dn<5?'Hebat! Lanjut ke misi berikutnya!':'Semua misi selesai! Lihat hasil akhirmu!';
+ $('#s-map').innerHTML=`<div class="bg">${mapSVG()}</div>
+ <div class="hud"><button class="ibtn back" data-act="home">🏠</button><div class="pbar"><i style="width:${dn*20}%"></i><span>Misi ${dn}/5 selesai</span></div><div class="pill">⭐ ${totalStars()}/15 · Skor ${totalScore()}</div></div>
+ ${nodes}${cur>=0?`<div class="bob" style="position:absolute;left:${NODES[cur][0]+60}px;top:${NODES[cur][1]-130}px;width:110px;z-index:7;pointer-events:none">${ART.pinisi()}</div>`:''}
+ <div class="mgd bob">${guide('happy')}</div><div class="bubble mbub"><span id="mapSay">${say}</span></div>
+ <button class="ibtn" style="position:absolute;right:14px;top:100px;z-index:700" data-act="help">?</button>
+ ${dn===5?'<button class="btn orange pulse" style="position:absolute;right:30px;bottom:24px;z-index:9" data-act="final">🏆 HASIL AKHIR</button>':''}`};
+/* ---------- misi ---------- */
+const G={m:0,score:0,ok:0,tok:0,phase:'',qi:0,queue:[],log:[]};
+const TW={t:null,done:true,el:null,txt:''};
+const PH=['story','learn','challenge','quiz','result'],PHN=['Cerita','Materi','Tantangan','Kuis','Hasil'];
+const body=()=>$('#mBody');
+function startMission(i){go('mission',()=>{G.m=i;G.score=0;G.ok=0;G.log=[];$('#mBg').innerHTML=scene(i);$('#hudScore').textContent='⭐ 0';setPhase('story')})}
+function setPhase(p){G.tok++;clearInterval(TW.t);G.phase=p;const k=PH.indexOf(p);
+ $('#chips').innerHTML=PHN.map((n,j)=>`<span class="c ${j===k?'on':j<k?'dn':''}">${j<k?'✔ ':''}${n}</span>`).join('');
+ const b=body();b.style.animation='none';void b.offsetWidth;b.style.animation='';V[p]()}
+function addScore(n,ok){G.score+=n;if(ok)G.ok++;const h=$('#hudScore');h.textContent='⭐ '+G.score;h.classList.remove('shake');void h.offsetWidth;h.classList.add('shake');
+ if(n>0){const f=document.createElement('div');f.className='float';f.textContent='+'+n;f.style.left='880px';f.style.top='70px';stage.appendChild(f);setTimeout(()=>f.remove(),1100)}}
+function fb(el,ok,head,text,btn,fn,mood){el.className='fbBar on '+(ok?'ok':'bad');el.innerHTML=`<div class="fg">${guide(mood||(ok?'happy':'sad'),1)}</div><div class="ft"><b>${head}</b>${text}</div><button class="btn sm">${btn}</button>`;
+ let used=false;const bt=$('button',el);bt.onclick=()=>{if(used)return;used=true;bt.disabled=true;fn()}}
+ACT.exitM=()=>{if(G.phase==='result'){go('map');return}openModal(`<div class="panel hp" style="width:800px;text-align:center"><h2>Keluar dari misi?</h2><p style="font-size:30px;font-weight:700;margin-bottom:18px">Skor misi ini belum tersimpan.</p><button class="btn sm" data-act="closeM">LANJUT MAIN</button> <button class="btn sm red" data-act="toMap">KELUAR</button></div>`)};
+ACT.sNext=()=>{if(!TW.done){clearInterval(TW.t);TW.el.textContent=TW.txt;TW.done=true;return}
+ G.si++;if(G.si>=D[G.m].story.length)setPhase('learn');else sayStory()};
+function sayStory(){const el=$('#dTxt');TW.el=el;TW.txt=D[G.m].story[G.si];TW.done=false;el.textContent='';let n=0;clearInterval(TW.t);
+ TW.t=setInterval(()=>{n+=2;el.textContent=TW.txt.slice(0,n);if(n>=TW.txt.length){clearInterval(TW.t);TW.done=true}},26);
+ $('#dNext').textContent=G.si===D[G.m].story.length-1?'MULAI ▶':'LANJUT ▶'}
+const V={};
+V.story=()=>{const m=D[G.m];G.si=0;body().innerHTML=`<div class="banner">MISI ${m.id} · ${m.title}</div><div class="gBig bob">${guide('happy')}</div>
+ <div class="panel dialog"><div class="nt">Nusa</div><p id="dTxt"></p><button class="btn orange" id="dNext" data-act="sNext">LANJUT ▶</button></div>`;sayStory()};
+/* materi */
+V.learn=()=>{const m=D[G.m];let i=0;
+ const draw=()=>{const c=m.cards[i],last=i===m.cards.length-1;
+  const inner=c.recap?`<div class="lart" style="background:linear-gradient(#ffe9a8,#fff8e6)"><div class="bob" style="width:260px">${guide('cheer')}</div></div><div class="ltxt"><span class="chip" style="background:#e0382d">⭐ INGAT!</span><h2>Rangkuman</h2><p>${c.text}</p></div>`
+  :`<div class="lart">${ART[c.art]()}</div><div class="ltxt"><span class="chip" style="background:#2d9cdb;font-size:22px">📍 ${c.from}</span><h2>${c.title}</h2><p>${c.text}</p><div class="fun"><b>Tahukah kamu?</b> ${c.fun}</div></div>`;
+  body().innerHTML=`<div class="panel lcard">${inner}</div><div class="lnav"><button class="btn blue" id="lp" ${i?'':'style="visibility:hidden"'}>◀</button><div class="dots">${m.cards.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><button class="btn ${last?'orange pulse':'blue'}" id="ln">${last?'TANTANGAN ▶':'▶'}</button></div>`;
+  $('#lp').onclick=()=>{if(G.phase!=='learn')return;i--;play('flip');draw()};$('#ln').onclick=()=>{if(G.phase!=='learn')return;if(last){setPhase('challenge')}else{i++;play('flip');draw()}}};draw()};
+/* komponen mencocokkan */
+function matchUI(root,pairs,cb){const n=pairs.length,rh=n===4?82:92,cols=['#43b649','#2d9cdb','#f5a31a','#b45ad9'];
+ const L=shuffle(pairs.map((p,i)=>({i,v:p[0]}))),R=shuffle(pairs.map((p,i)=>({i,v:p[1]})));let sel=null,done=0,mis=0;const per=pairs.map(()=>0);
+ root.innerHTML=`<div class="mcol" style="--rh:${rh}px">${L.map(x=>`<button class="mtile" data-i="${x.i}">${x.v.startsWith('art:')?ART[x.v.slice(4)]():x.v}</button>`).join('')}</div><div class="mcol" style="--rh:${rh}px">${R.map(x=>`<button class="mname" data-i="${x.i}">${x.v}</button>`).join('')}</div>`;
+ const T=$$('.mtile',root),N=$$('.mname',root);
+ T.forEach(t=>t.onclick=()=>{if(t.classList.contains('ok'))return;T.forEach(o=>o.classList.remove('sel'));t.classList.add('sel');sel=t});
+ N.forEach(b=>b.onclick=()=>{if(b.classList.contains('ok'))return;if(!sel){toast('Pilih gambar atau kata di kiri dulu!');return}
+  const i=+sel.dataset.i;if(+b.dataset.i===i){const c=cols[done%4];[sel,b].forEach(e=>{e.classList.remove('sel');e.classList.add('ok');e.style.background=c;e.style.borderColor='#fff'});play('ok');done++;const pm=per[i];sel=null;cb.pair&&cb.pair(pm);if(done===n)cb.done(mis)}
+  else{mis++;per[i]++;play('no');[sel,b].forEach(e=>{e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),450)});sel.classList.remove('sel');sel=null}})}
+/* tantangan */
+V.challenge=()=>{const c=D[G.m].ch;G.chScore=0;body().innerHTML=`<div class="chHead"><span class="tag">TANTANGAN</span><span class="tt">${c.title}</span></div><div class="ins">${c.ins}</div><div id="chBox"></div><div class="fbBar" id="fb"></div>`;
+ ({match:chMatch,pick:chPick,simon:chSimon})[c.k](c)};
+function chMatch(c){const box=$('#chBox');box.innerHTML='<div class="panel mwrap" id="mw"></div>';let got=0;
+ matchUI($('#mw'),c.pairs,{pair(m){const p=m?5:10;got+=p;G.chScore+=p;addScore(p,!m)},done(){play('star');fb($('#fb'),1,'Hebat! Semua cocok!',`Kamu mendapat ${got} poin dari tantangan ini.`,'KE KUIS ▶',()=>setPhase('quiz'),'cheer')}})}
+function chPick(c){let r=0;const R=c.rounds,tok=G.tok;
+ const draw=()=>{const q=R[r],art=q.o.every(k=>ART[k]),o=q.fix?q.o:shuffle(q.o);
+  $('#chBox').innerHTML=`<div class="pdots">Ronde ${r+1}/${R.length}</div><div class="pgd bob">${guide('happy')}</div><div class="panel pbub bubble">${q.p}</div>`+
+  (art?`<div class="pcards">${o.map(k=>`<button class="pcard" data-k="${k}">${ART[k]()}${NAME[k]}</button>`).join('')}</div>`:`<div class="ptxt">${o.map((k,j)=>`<button class="pcard" data-k="${k}" style="${j?'background:#ffe3df':'background:#e1f8d7'}">${j?'🙅 ':'😊 '}${k}</button>`).join('')}</div>`);
+  const fbe=$('#fb');fbe.className='fbBar';$$('.pcard').forEach(b=>b.onclick=()=>{if(b.classList.contains('dim'))return;const ok=b.dataset.k===q.a;
+   $$('.pcard').forEach(x=>{x.classList.add('dim');if(x.dataset.k===q.a)x.classList.replace('dim','ok')});if(!ok){b.classList.replace('dim','bad')}
+   $$('.pcard').forEach(x=>x.onclick=null);play(ok?'ok':'no');if(ok){G.chScore+=10;addScore(10,1)}
+   fb(fbe,ok,ok?'Benar! +10 poin':'Belum tepat.',q.e,r===R.length-1?'KE KUIS ▶':'LANJUT ▶',()=>{if(r===R.length-1)setPhase('quiz');else{r++;draw()}})})};draw()}
+function chSimon(c){const tok=G.tok,PD=[{n:'Tepuk Tangan',c:'#ef476f',f:262,p:'clap'},{n:'Tepuk Dada',c:'#06a6d6',f:330,p:'chest'},{n:'Tepuk Paha',c:'#3fb950',f:392,p:'thigh'},{n:'Geleng Kepala',c:'#f5a31a',f:523,p:'head'}];
+ const pose=p=>{const arms={clap:'M30 44 L40 34 L50 44',chest:'M26 48 L36 40 M54 48 L44 40',thigh:'M28 44 L26 66 M52 44 L54 66',head:'M28 46 L18 40 M52 46 L62 40'}[p];
+  return `<svg viewBox="0 0 80 80"><g transform="${p==='head'?'rotate(14 40 30)':''}"><circle cx="40" cy="22" r="12" fill="#fff"/></g><rect x="28" y="36" width="24" height="32" rx="8" fill="#fff"/><path d="${arms}" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+ let r=0,att=1,seq=[],inp=0,acc=false;
+ $('#chBox').innerHTML=`<div class="sstat" id="ss"></div><div class="pdots" id="rd"></div><div class="sdan">${ART.saman()}</div><div class="pads" style="top:170px">${PD.map((p,i)=>`<button class="pad" data-i="${i}" style="background:${p.c}">${pose(p.p)}${p.n}</button>`).join('')}</div>`;
+ const pads=$$('.pad'),st=t=>{$('#ss').textContent=t};
+ const flash=i=>{const p=pads[i];p.classList.add('lit');if(SAVE.sfx)note(PD[i].f,.4,'triangle',.14);setTimeout(()=>p.classList.remove('lit'),420)};
+ async function show(){acc=false;st('👀 Perhatikan urutannya...');$('#rd').textContent=`Ronde ${r+1}/${c.lens.length}`;await wait(800);
+  for(const i of seq){if(tok!==G.tok)return;flash(i);await wait(650)}if(tok!==G.tok)return;st('👆 Giliranmu! Ulangi urutannya.');inp=0;acc=true}
+ function nr(){seq=[];for(let k=0;k<c.lens[r];k++){let x;do{x=Math.floor(Math.random()*4)}while(k&&x===seq[k-1]&&Math.random()<.7);seq.push(x)}att=1;show()}
+ pads.forEach(p=>p.onclick=async()=>{if(!acc)return;const i=+p.dataset.i;flash(i);
+  if(i===seq[inp]){inp++;if(inp===seq.length){acc=false;const pt=att===1?10:5;G.chScore+=pt;addScore(pt,att===1);await wait(500);if(tok!==G.tok)return;play('ok');
+    fb($('#fb'),1,`Hebat! +${pt} poin`,att===1?'Gerakanmu serempak seperti penari Saman!':'Kamu berhasil setelah mencoba lagi!',r===c.lens.length-1?'KE KUIS ▶':'LANJUT ▶',()=>{if(r===c.lens.length-1)setPhase('quiz');else{r++;$('#fb').className='fbBar';nr()}},'cheer')}}
+  else{acc=false;att++;play('no');st('Ups, belum tepat. Lihat sekali lagi ya!');await wait(1100);if(tok!==G.tok)return;show()}});
+ nr()}
+/* kuis */
+V.quiz=()=>{const m=D[G.m];G.queue=[];m.q.forEach((a,li)=>a.forEach(q=>G.queue.push({li,q})));G.qi=0;G.log=[];nextQ()};
+function nextQ(){if(G.qi>=G.queue.length){finish();return}const it=G.queue[G.qi];if(G.qi%3===0)lvlIntro(it.li);else renderQ()}
+function lvlIntro(li){const L=LV[li];body().innerHTML=`<div class="panel lvl"><div class="n">KUIS · TINGKAT ${li+1} DARI 3</div><div class="t" style="color:${L.c}">${L.n}</div><div style="display:flex;justify-content:center;gap:6px;height:56px">${[0,1,2].map(k=>`<span style="width:56px">${star(k<=li,L.c)}</span>`).join('')}</div><p>${L.d}</p><button class="btn pulse" id="go">SIAP! ▶</button></div>`;
+ let g1=false;$('#go').onclick=()=>{if(g1)return;g1=true;renderQ()}}
+function qHead(it){const L=LV[it.li];return `<div class="qhead"><span class="chip" style="background:${L.c}">${L.n}</span><div class="qdots">${G.queue.map((_,j)=>`<i class="${j===G.qi?'cur':G.log[j]===1?'ok':G.log[j]===0?'bad':''}"></i>`).join('')}</div><span class="qno">Soal ${G.qi+1}/${G.queue.length}</span></div>`}
+function renderQ(){const it=G.queue[G.qi],q=it.q,L=LV[it.li];
+ if(q.k==='mc'){const opts=shuffle(q.o.map(o=>({text:o.text,isCorrect:o.isCorrect}))),oc=['#2d9cdb','#f5a31a','#8a46d6'];
+  body().innerHTML=`${qHead(it)}<div class="panel qleft">${q.art?`<div class="qa">${ART[q.art]()}</div>`:''}<div class="qp">${q.p}</div><div class="qfb" id="qf"></div></div>
+  <div class="qopts">${opts.map((o,i)=>`<button class="opt" style="--oc:${oc[i]}" data-i="${i}"><i>${'ABC'[i]}</i>${o.text}</button>`).join('')}</div><div class="qnext" id="qn"><button class="btn orange" id="qb">LANJUT ▶</button></div>`;
+  let answered=false;
+  $$('.opt').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const idx=+b.dataset.i,o=opts[idx],ok=o.isCorrect===true;
+   $$('.opt').forEach((x,j)=>{x.onclick=null;x.classList.remove('ok','bad','dim');if(opts[j].isCorrect)x.classList.add('ok');else if(j===idx)x.classList.add('bad');else x.classList.add('dim')});
+   const pt=ok?L.pt:0;G.log[G.qi]=ok?1:0;if(ok)addScore(pt,1);play(ok?'ok':'no');
+   const f=$('#qf');f.className='qfb on'+(ok?'':' bad');f.innerHTML=`${guide(ok?'happy':'sad',1)}<div><b>${ok?'Hebat! +'+pt+' poin':'Belum tepat.'}</b>${q.e}</div>`;$('#qn').classList.add('on');
+   let nxt=false;$('#qb').onclick=()=>{if(nxt)return;nxt=true;G.qi++;nextQ()}})}
+ else{body().innerHTML=`${qHead(it)}<div class="chHead" style="top:48px"><span class="tt" style="font-size:36px">${q.p}</span></div><div class="panel mwrap" style="top:104px;height:370px" id="mw"></div><div class="fbBar" id="fb"></div>`;
+  matchUI($('#mw'),q.pairs,{done(mis){const pt=Math.max(0,L.pt-5*mis);G.log[G.qi]=mis===0?1:0;addScore(pt,mis===0);play(mis===0?'star':'ok');
+   fb($('#fb'),mis===0,mis===0?`Sempurna! +${pt} poin`:`Selesai! +${pt} poin`,q.e,'LANJUT ▶',()=>{G.qi++;nextQ()},mis===0?'cheer':'happy')}})}}
+/* hasil misi */
+function finish(){const pct=G.score/MAXS,stars=pct>=.85?3:pct>=.6?2:1,b=SAVE.best[G.m];G.stars=stars;
+ SAVE.best[G.m]={score:Math.max(G.score,b?b.score:0),stars:Math.max(stars,b?b.stars:0)};persist();setPhase('result')}
+V.result=()=>{const m=D[G.m],s=G.stars,all=doneCount()===5,msg=['Kamu sudah berusaha. Coba lagi untuk bintang lebih banyak!','Bagus sekali! Sedikit lagi bintang penuh!','Luar biasa! Kamu menguasai misi ini!'][s-1];
+ body().innerHTML=`<div class="panel res"><h2>MISI ${m.id} SELESAI!</h2><div class="stars">${[0,1,2].map(k=>star(k<s)).join('')}</div><div class="sc">Skor: <span id="cnt">0</span> / ${MAXS}</div><p>Soal dan tantangan benar pada percobaan pertama: ${G.ok}</p>
+ <div class="bd">${ART[m.icon]()}Lencana: ${m.badge}</div><p>${msg}${G.m<4?`<br>🔓 Pulau berikutnya terbuka: Misi ${m.id+1}!`:''}</p>
+ <div class="rb"><button class="btn blue" data-act="toMap">🗺️ KE PETA</button><button class="btn orange" data-act="retry">↻ ULANGI</button>${all?'<button class="btn pulse" data-act="final">🏆 HASIL AKHIR</button>':''}</div></div>`;
+ const sv=$$('.stars svg');sv.forEach((e,k)=>setTimeout(()=>{if(k<s){e.classList.add('in');play('star')}},500+k*500));
+ let n=0;const t=setInterval(()=>{n=Math.min(G.score,n+Math.ceil(G.score/30));$('#cnt')&&($('#cnt').textContent=n);if(n>=G.score)clearInterval(t)},40);
+ setTimeout(()=>{if(s===3){confetti();play('win')}},500)};
+ACT.retry=()=>setPhase('story');
+/* hasil akhir */
+SCR.final=()=>{syncIcons();const ts=totalStars(),rk=ts>=13?'Pahlawan Budaya Nusantara':ts>=9?'Penjelajah Budaya Hebat':'Petualang Budaya Muda';
+ $('#s-final').innerHTML=`<div class="bg">${scene(2,1)}</div><div class="gBig" style="left:10px;bottom:-40px;width:250px">${guide('cheer')}</div>
+ <div class="panel fin"><h2>🎉 SELAMAT, PETUALANG! 🎉</h2><div class="rk">${rk}</div><div class="sc" style="font-size:44px;font-weight:900;color:#a8420a">Skor total: ${totalScore()} / ${MAXS*5} · ⭐ ${ts}/15</div>
+ <div class="bds">${D.map((m,i)=>{const b=SAVE.best[i]||{stars:0,score:0};return `<div><div style="width:80px;margin:0 auto">${ART[m.icon]()}</div>${m.badge}<div class="s2" style="display:flex;justify-content:center;margin-top:4px">${[0,1,2].map(k=>`<span style="width:30px">${star(b.stars>k)}</span>`).join('')}</div>${b.score} poin</div>`}).join('')}</div>
+ <p>Kamu sudah mengenal rumah adat, pakaian adat, tarian, dan makanan dari berbagai daerah. Kamu juga tahu cara menghargai perbedaan. Bhinneka Tunggal Ika!</p>
+ <div class="rb"><button class="btn orange" data-act="toMap">🗺️ KE PETA</button><button class="btn red" data-act="again">↻ ULANGI PERMAINAN</button><button class="btn blue" data-act="home">🏠 BERANDA</button></div></div>`;
+ setTimeout(()=>{confetti();play('win')},500)};
+/* mulai */
+syncIcons();show('title');
+</script>
+</body>
+</html>
